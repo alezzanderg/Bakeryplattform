@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { sql } from "@/lib/db";
@@ -30,12 +31,41 @@ export type PendingInvitationPreview = {
   role: string;
 };
 
+// Límite por IP para lookupPendingInvitation: es un endpoint sin sesión que
+// revela a qué pastelería está invitado un correo, así que hay que frenar la
+// enumeración masiva. Estado en memoria: por instancia, suficiente como freno.
+const invitationLookupHits = new Map<string, { count: number; resetAt: number }>();
+const LOOKUP_WINDOW_MS = 60_000;
+const LOOKUP_MAX_PER_WINDOW = 10;
+
+async function allowInvitationLookup(): Promise<boolean> {
+  const headerList = await headers();
+  const ip =
+    headerList.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+
+  const now = Date.now();
+  if (invitationLookupHits.size > 1_000) {
+    for (const [key, entry] of invitationLookupHits) {
+      if (entry.resetAt < now) invitationLookupHits.delete(key);
+    }
+  }
+
+  const entry = invitationLookupHits.get(ip);
+  if (!entry || entry.resetAt < now) {
+    invitationLookupHits.set(ip, { count: 1, resetAt: now + LOOKUP_WINDOW_MS });
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= LOOKUP_MAX_PER_WINDOW;
+}
+
 /** Comprueba si un correo tiene invitación pendiente (antes del registro). */
 export async function lookupPendingInvitation(
   email: string,
 ): Promise<PendingInvitationPreview | null> {
   const normalized = email.trim().toLowerCase();
   if (!normalized) return null;
+  if (!(await allowInvitationLookup())) return null;
 
   try {
     const rows = await sql`
@@ -126,9 +156,17 @@ export async function ensureOrganization(): Promise<{
 /**
  * Aprovisiona una pastelería recién creada con ajustes de negocio por defecto.
  * Best-effort: no bloquea el acceso si algo falla.
- * TODO(auth): validar que el usuario actual sea miembro de la organización.
+ * Es una Server Action pública: exige sesión y que el usuario sea miembro
+ * de la organización antes de tocar la base de datos.
  */
 export async function provisionBakery(organizationId: string) {
+  const { data } = await auth.getSession();
+  if (!data?.user) return;
+
+  const list = await auth.organization.list();
+  const isMember = list?.data?.some((org) => org.id === organizationId);
+  if (!isMember) return;
+
   try {
     await sql`
       insert into public.bakery_settings (organization_id)

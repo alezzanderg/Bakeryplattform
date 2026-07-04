@@ -41,9 +41,8 @@ export async function withApiOrg(
   try {
     return await handler(auth.ctx);
   } catch (error) {
+    // El detalle (errores de SQL, rutas internas…) solo va al log del servidor.
     console.error("API error:", error);
-    const message =
-      error instanceof Error ? error.message : "Error interno del servidor";
-    return apiError(message);
+    return apiError("Error interno del servidor");
   }
 }
