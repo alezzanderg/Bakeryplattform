@@ -6,8 +6,8 @@ import { Loader2Icon, UserPlusIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { acceptInvitationFromBrowser } from "@/lib/auth/accept-invitation-client";
 import {
-  acceptOrganizationInvitation,
   listPendingOrganizationInvitations,
   type PendingOrganizationInvitation,
 } from "@/lib/auth/actions";
@@ -48,7 +48,7 @@ export function PendingInvitationsBanner() {
     setAcceptingId(invitationId);
 
     try {
-      const result = await acceptOrganizationInvitation(invitationId);
+      const result = await acceptInvitationFromBrowser(invitationId);
 
       if (!result.ok) {
         toast.error(result.error);

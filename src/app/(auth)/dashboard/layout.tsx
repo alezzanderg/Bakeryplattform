@@ -8,7 +8,7 @@ import {
   getActiveOrganizationId,
   needsOrganizationSessionSync,
 } from "@/lib/auth/active-org";
-import { listPendingOrganizationInvitations } from "@/lib/auth/actions";
+import { userHasPendingInvitations } from "@/lib/auth/actions";
 import { getCurrentUser } from "@/lib/auth/server";
 import { getPendingOrdersCount } from "@/lib/dashboard/queries";
 
@@ -26,12 +26,11 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  const [orgId, needsSessionSync, pendingInvitations] = await Promise.all([
+  const [orgId, needsSessionSync, hasPendingInvitations] = await Promise.all([
     getActiveOrganizationId(),
     needsOrganizationSessionSync(),
-    listPendingOrganizationInvitations(),
+    userHasPendingInvitations(),
   ]);
-  const hasPendingInvitations = pendingInvitations.length > 0;
   const pendingOrders = orgId ? await getPendingOrdersCount(orgId) : 0;
   const navBadges = pendingOrders
     ? { "/dashboard/orders": pendingOrders }

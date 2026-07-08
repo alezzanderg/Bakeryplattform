@@ -8,8 +8,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { acceptInvitationFromBrowser } from "@/lib/auth/accept-invitation-client";
 import {
-  acceptOrganizationInvitation,
   listPendingOrganizationInvitations,
   lookupPendingInvitation,
   provisionBakery,
@@ -70,19 +70,32 @@ export function SignupForm() {
   }, [email]);
 
   async function joinViaPendingInvitations() {
+    const invitationId = pendingInvitation?.id;
+    if (invitationId) {
+      const accepted = await acceptInvitationFromBrowser(invitationId);
+      if (!accepted.ok) {
+        toast.error(accepted.error);
+        return null;
+      }
+      return {
+        orgId: accepted.orgId,
+        organizationName: pendingInvitation?.organizationName ?? "el equipo",
+      };
+    }
+
     const pending = await listPendingOrganizationInvitations();
     if (pending.length === 0) return null;
 
     const first = pending[0];
-    const accepted = await acceptOrganizationInvitation(first.id);
-    if (!accepted.ok) return null;
+    const accepted = await acceptInvitationFromBrowser(first.id);
+    if (!accepted.ok) {
+      toast.error(accepted.error);
+      return null;
+    }
 
     return {
       orgId: accepted.orgId,
-      organizationName:
-        pendingInvitation?.organizationName ??
-        first.organizationName ??
-        "el equipo",
+      organizationName: first.organizationName ?? "el equipo",
     };
   }
 
@@ -114,9 +127,17 @@ export function SignupForm() {
       return;
     }
 
-    if (!bakeryName) {
+    if (!isInvited && !bakeryName) {
       setLoading(false);
       toast.error("Indica el nombre de tu pastelería.");
+      return;
+    }
+
+    if (isInvited) {
+      setLoading(false);
+      toast.error(
+        "No se pudo unir al equipo. Intenta iniciar sesión y acepta la invitación desde el panel.",
+      );
       return;
     }
 
