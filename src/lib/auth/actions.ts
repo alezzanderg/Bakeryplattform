@@ -94,11 +94,35 @@ export async function lookupPendingInvitation(
   }
 }
 
-async function acceptFirstPendingInvitation(): Promise<string | null> {
+export type PendingOrganizationInvitation = {
+  id: string;
+  organizationId: string;
+  organizationName?: string;
+  email: string;
+  role: string;
+};
+
+/** Invitaciones de equipo pendientes para el usuario autenticado. */
+export async function listPendingOrganizationInvitations(): Promise<
+  PendingOrganizationInvitation[]
+> {
+  const { data } = await auth.getSession();
+  if (!data?.user) return [];
+
   const invitations = await auth.organization.listUserInvitations();
-  const pending =
-    invitations?.data?.filter((invitation) => invitation.status === "pending") ??
-    [];
+  return (invitations?.data ?? [])
+    .filter((invitation) => invitation.status === "pending")
+    .map((invitation) => ({
+      id: invitation.id,
+      organizationId: invitation.organizationId,
+      organizationName: invitation.organizationName,
+      email: invitation.email,
+      role: invitation.role,
+    }));
+}
+
+async function acceptFirstPendingInvitation(): Promise<string | null> {
+  const pending = await listPendingOrganizationInvitations();
   if (pending.length === 0) return null;
 
   const first = pending[0];
@@ -111,6 +135,50 @@ async function acceptFirstPendingInvitation(): Promise<string | null> {
 
   await auth.organization.setActive({ organizationId: orgId });
   return orgId;
+}
+
+/** Acepta una invitación de equipo (Server Action, maneja errores sin lanzar). */
+export async function acceptOrganizationInvitation(
+  invitationId: string,
+): Promise<{ ok: true; orgId: string } | { ok: false; error: string }> {
+  const { data } = await auth.getSession();
+  if (!data?.user) {
+    return { ok: false, error: "Debes iniciar sesión." };
+  }
+
+  try {
+    const result = await auth.organization.acceptInvitation({ invitationId });
+    if (result?.error) {
+      return {
+        ok: false,
+        error: result.error.message ?? "No se pudo aceptar la invitación.",
+      };
+    }
+
+    const orgId = result?.data?.member?.organizationId;
+    if (!orgId) {
+      return { ok: false, error: "No se pudo unir al equipo." };
+    }
+
+    const active = await auth.organization.setActive({ organizationId: orgId });
+    if (active?.error) {
+      return {
+        ok: false,
+        error: active.error.message ?? "No se pudo activar la pastelería.",
+      };
+    }
+
+    return { ok: true, orgId };
+  } catch (error) {
+    console.error("Error al aceptar invitación:", error);
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "No se pudo aceptar la invitación.",
+    };
+  }
 }
 
 /**
@@ -130,12 +198,10 @@ export async function ensureOrganization(): Promise<{
     return { orgId: existing.id, created: false };
   }
 
-  const invitations = await auth.organization.listUserInvitations();
-  const pending = invitations?.data?.filter(
-    (invitation) => invitation.status === "pending",
-  );
-  if (pending && pending.length > 0) {
+  const pending = await listPendingOrganizationInvitations();
+  if (pending.length > 0) {
     const orgId = await acceptFirstPendingInvitation();
+    // No crear pastelería propia si aún hay invitaciones sin aceptar.
     return { orgId, created: false };
   }
 

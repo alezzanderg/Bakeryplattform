@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  acceptOrganizationInvitation,
+  listPendingOrganizationInvitations,
   lookupPendingInvitation,
   provisionBakery,
   type PendingInvitationPreview,
@@ -68,25 +70,15 @@ export function SignupForm() {
   }, [email]);
 
   async function joinViaPendingInvitations() {
-    const invitations = await authClient.organization.listUserInvitations();
-    const pending = (invitations.data ?? []).filter(
-      (invitation) => invitation.status === "pending",
-    );
+    const pending = await listPendingOrganizationInvitations();
     if (pending.length === 0) return null;
 
     const first = pending[0];
-    const accepted = await authClient.organization.acceptInvitation({
-      invitationId: first.id,
-    });
-    if (accepted.error) return null;
+    const accepted = await acceptOrganizationInvitation(first.id);
+    if (!accepted.ok) return null;
 
-    const orgId =
-      accepted.data?.member.organizationId ?? first.organizationId ?? null;
-    if (!orgId) return null;
-
-    await authClient.organization.setActive({ organizationId: orgId });
     return {
-      orgId,
+      orgId: accepted.orgId,
       organizationName:
         pendingInvitation?.organizationName ??
         first.organizationName ??

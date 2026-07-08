@@ -15,9 +15,11 @@ import {
 export function EnsureOrganization({
   hasOrg,
   needsSessionSync,
+  hasPendingInvitations,
 }: {
   hasOrg: boolean;
   needsSessionSync: boolean;
+  hasPendingInvitations: boolean;
 }) {
   const router = useRouter();
   const ran = useRef(false);
@@ -33,7 +35,7 @@ export function EnsureOrganization({
       return;
     }
 
-    if (hasOrg) return;
+    if (hasOrg || hasPendingInvitations) return;
 
     ran.current = true;
     ensureOrganization()
@@ -41,7 +43,7 @@ export function EnsureOrganization({
         if (result?.orgId) router.refresh();
       })
       .catch(() => {});
-  }, [hasOrg, needsSessionSync, router]);
+  }, [hasOrg, hasPendingInvitations, needsSessionSync, router]);
 
   return null;
 }

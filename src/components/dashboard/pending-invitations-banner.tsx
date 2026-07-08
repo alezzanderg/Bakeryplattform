@@ -1,48 +1,35 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2Icon, UserPlusIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
+  acceptOrganizationInvitation,
+  listPendingOrganizationInvitations,
+  type PendingOrganizationInvitation,
+} from "@/lib/auth/actions";
+import {
   ORGANIZATION_ROLE_LABELS,
   type OrganizationRole,
 } from "@/lib/auth/organization-roles";
-import { authClient } from "@/lib/auth/client";
-
-type PendingInvitation = {
-  id: string;
-  organizationId: string;
-  organizationName?: string;
-  email: string;
-  role: string;
-};
 
 export function PendingInvitationsBanner() {
-  const [invitations, setInvitations] = useState<PendingInvitation[]>([]);
+  const router = useRouter();
+  const [invitations, setInvitations] = useState<PendingOrganizationInvitation[]>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
-    authClient.organization
-      .listUserInvitations()
-      .then((result) => {
-        if (cancelled) return;
-        const rows = (result.data ?? []).filter(
-          (invitation) => invitation.status === "pending",
-        );
-        setInvitations(
-          rows.map((invitation) => ({
-            id: invitation.id,
-            organizationId: invitation.organizationId,
-            organizationName: invitation.organizationName,
-            email: invitation.email,
-            role: invitation.role,
-          })),
-        );
+    listPendingOrganizationInvitations()
+      .then((rows) => {
+        if (!cancelled) setInvitations(rows);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -59,26 +46,25 @@ export function PendingInvitationsBanner() {
 
   async function handleAccept(invitationId: string) {
     setAcceptingId(invitationId);
-    const result = await authClient.organization.acceptInvitation({
-      invitationId,
-    });
-    setAcceptingId(null);
 
-    if (result.error) {
-      toast.error(result.error.message ?? "No se pudo aceptar la invitación.");
-      return;
+    try {
+      const result = await acceptOrganizationInvitation(invitationId);
+
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Te has unido al equipo.");
+      setInvitations((current) =>
+        current.filter((invitation) => invitation.id !== invitationId),
+      );
+      router.refresh();
+    } catch {
+      toast.error("No se pudo aceptar la invitación.");
+    } finally {
+      setAcceptingId(null);
     }
-
-    const orgId = result.data?.member.organizationId;
-    if (orgId) {
-      await authClient.organization.setActive({ organizationId: orgId });
-    }
-
-    toast.success("Te has unido al equipo.");
-    setInvitations((current) =>
-      current.filter((invitation) => invitation.id !== invitationId),
-    );
-    window.location.reload();
   }
 
   return (
