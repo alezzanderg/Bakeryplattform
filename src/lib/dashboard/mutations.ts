@@ -145,6 +145,56 @@ export async function createOrder(formData: FormData) {
   redirect("/dashboard/orders");
 }
 
+export async function cancelOrder(formData: FormData) {
+  const orgId = await requireOrg();
+  const id = str(formData.get("id"));
+  if (!id) throw new Error("Falta el id del pedido.");
+
+  const [order] = await sql`
+    select status from public.orders
+    where organization_id = ${orgId} and id = ${id} and deleted_at is null`;
+  if (!order) throw new Error("El pedido no existe.");
+  if (order.status === "Entregado") {
+    throw new Error("No se puede cancelar: el pedido ya fue entregado.");
+  }
+
+  await sql`
+    update public.orders
+    set status = 'Cancelado'
+    where organization_id = ${orgId} and id = ${id} and deleted_at is null`;
+
+  revalidatePath("/dashboard/orders");
+  revalidatePath(`/dashboard/orders/${id}`);
+  revalidatePath("/dashboard/calendar");
+  revalidatePath("/dashboard");
+}
+
+export async function deleteOrder(formData: FormData) {
+  const orgId = await requireOrg();
+  const id = str(formData.get("id"));
+  if (!id) throw new Error("Falta el id del pedido.");
+
+  const [order] = await sql`
+    select status from public.orders
+    where organization_id = ${orgId} and id = ${id} and deleted_at is null`;
+  if (!order) throw new Error("El pedido no existe.");
+  if (order.status !== "Cancelado") {
+    throw new Error(
+      "No se puede eliminar: el pedido debe estar cancelado primero.",
+    );
+  }
+
+  await sql`
+    update public.orders
+    set deleted_at = now()
+    where organization_id = ${orgId} and id = ${id} and deleted_at is null`;
+
+  revalidatePath("/dashboard/orders");
+  revalidatePath("/dashboard/calendar");
+  revalidatePath("/dashboard");
+  redirect("/dashboard/orders");
+}
+
 // =================================== Cakes ==================================
 
 export async function createProduct(formData: FormData) {

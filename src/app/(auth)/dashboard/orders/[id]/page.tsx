@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { OrderDetailContent } from "@/components/dashboard/order-detail-content";
 import { getActiveOrganizationId } from "@/lib/auth/active-org";
+import { cancelOrder, deleteOrder } from "@/lib/dashboard/mutations";
 import { getCustomers, getOrderById } from "@/lib/dashboard/queries";
 
 export default async function OrderPage({
@@ -20,5 +21,12 @@ export default async function OrderPage({
   const customers = orgId ? await getCustomers(orgId) : [];
   const customer = customers.find((c) => c.name === order.customer) ?? null;
 
-  return <OrderDetailContent order={order} customer={customer} />;
+  return (
+    <OrderDetailContent
+      order={order}
+      customer={customer}
+      cancelAction={cancelOrder}
+      deleteAction={deleteOrder}
+    />
+  );
 }

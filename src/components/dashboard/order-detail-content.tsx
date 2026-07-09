@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   ArrowLeftIcon,
+  BanIcon,
   CakeIcon,
   CalendarDaysIcon,
   ClockIcon,
@@ -10,8 +11,11 @@ import {
   MapPinIcon,
   PhoneIcon,
   ShoppingBagIcon,
+  Trash2Icon,
   UserIcon,
 } from "lucide-react";
+
+import { useFormStatus } from "react-dom";
 
 import {
   DashboardPageContainer,
@@ -22,6 +26,16 @@ import {
   DashboardStatusBadge,
 } from "@/components/dashboard";
 import { useAppSettings } from "@/components/dashboard/settings-provider";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { formatUsPhone } from "@/lib/format";
 import type { Customer, Order } from "@/lib/dashboard/types";
@@ -31,6 +45,8 @@ import { cn } from "@/lib/utils";
 type OrderDetailContentProps = {
   order: Order;
   customer: Customer | null;
+  cancelAction: (formData: FormData) => Promise<void>;
+  deleteAction: (formData: FormData) => Promise<void>;
 };
 
 function formatDeliveryDate(isoDate: string) {
@@ -44,7 +60,12 @@ function formatDeliveryDate(isoDate: string) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-export function OrderDetailContent({ order, customer }: OrderDetailContentProps) {
+export function OrderDetailContent({
+  order,
+  customer,
+  cancelAction,
+  deleteAction,
+}: OrderDetailContentProps) {
   const { formatCurrency } = useAppSettings();
 
   const pending = order.total - order.deposit;
@@ -72,7 +93,7 @@ export function OrderDetailContent({ order, customer }: OrderDetailContentProps)
         actions={
           <>
             <DashboardStatusBadge status={order.status} className="self-center" />
-            {customer ? (
+            {customer && order.status !== "Cancelado" ? (
               <Button
                 className="rounded-xl bg-chart-2 text-white hover:bg-chart-2/90"
                 render={
@@ -86,6 +107,81 @@ export function OrderDetailContent({ order, customer }: OrderDetailContentProps)
                 <PhoneIcon />
                 Confirmar por WhatsApp
               </Button>
+            ) : null}
+            {order.status !== "Cancelado" && order.status !== "Entregado" ? (
+              <AlertDialog>
+                <AlertDialogTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      className="rounded-xl text-destructive hover:text-destructive"
+                    />
+                  }
+                >
+                  <BanIcon />
+                  Cancelar pedido
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      ¿Cancelar el pedido {order.code}?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      El pedido quedará marcado como cancelado y dejará de
+                      contar como activo. Después podrás eliminarlo.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogClose
+                      render={<Button variant="outline" className="rounded-xl" />}
+                    >
+                      Volver
+                    </AlertDialogClose>
+                    <form action={cancelAction}>
+                      <input type="hidden" name="id" value={order.id} />
+                      <ConfirmSubmitButton>
+                        <BanIcon />
+                        Sí, cancelar pedido
+                      </ConfirmSubmitButton>
+                    </form>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            ) : null}
+            {order.status === "Cancelado" ? (
+              <AlertDialog>
+                <AlertDialogTrigger
+                  render={<Button variant="destructive" className="rounded-xl" />}
+                >
+                  <Trash2Icon />
+                  Eliminar pedido
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      ¿Eliminar el pedido {order.code}?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Esta acción no se puede deshacer. El pedido desaparecerá
+                      de la lista, el calendario y las estadísticas.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogClose
+                      render={<Button variant="outline" className="rounded-xl" />}
+                    >
+                      Volver
+                    </AlertDialogClose>
+                    <form action={deleteAction}>
+                      <input type="hidden" name="id" value={order.id} />
+                      <ConfirmSubmitButton>
+                        <Trash2Icon />
+                        Sí, eliminar pedido
+                      </ConfirmSubmitButton>
+                    </form>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             ) : null}
           </>
         }
@@ -204,6 +300,20 @@ export function OrderDetailContent({ order, customer }: OrderDetailContentProps)
         </div>
       </div>
     </DashboardPageContainer>
+  );
+}
+
+function ConfirmSubmitButton({ children }: { children: React.ReactNode }) {
+  const { pending } = useFormStatus();
+  return (
+    <Button
+      type="submit"
+      variant="destructive"
+      className="w-full rounded-xl sm:w-auto"
+      disabled={pending}
+    >
+      {children}
+    </Button>
   );
 }
 
