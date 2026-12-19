@@ -20,6 +20,7 @@ import {
 import { ProductIngredientsTable } from "@/components/dashboard/product-ingredients-table";
 import { Button } from "@/components/ui/button";
 import type { Product, Recipe } from "@/lib/dashboard/types";
+import { useT } from "@/lib/i18n/client";
 
 type RecipeDetailContentProps = {
   recipe: Recipe;
@@ -30,12 +31,13 @@ export function RecipeDetailContent({
   recipe,
   product,
 }: RecipeDetailContentProps) {
+  const t = useT();
 
   const facts = [
-    { label: "Tiempo de preparación", value: recipe.prepTime, icon: ClockIcon },
-    { label: "Rinde", value: recipe.yield, icon: CakeIcon },
+    { label: t("Tiempo de preparación"), value: recipe.prepTime, icon: ClockIcon },
+    { label: t("Rinde"), value: recipe.yield, icon: CakeIcon },
     {
-      label: "Ingredientes",
+      label: t("Ingredientes"),
       value: `${recipe.ingredients}`,
       icon: SoupIcon,
     },
@@ -48,12 +50,12 @@ export function RecipeDetailContent({
         className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeftIcon className="size-4" />
-        Volver a Recetas
+        {t("Volver a Recetas")}
       </Link>
 
       <DashboardPageHeader
         title={recipe.name}
-        description={`Ficha técnica · ${recipe.category}`}
+        description={[t("Ficha técnica"), recipe.category].filter(Boolean).join(" · ")}
         actions={
           <>
             {product ? (
@@ -63,7 +65,7 @@ export function RecipeDetailContent({
                 render={<Link href={`/dashboard/products/${product.id}`} />}
               >
                 <CakeIcon />
-                Ver cake
+                {t("Ver cake")}
               </Button>
             ) : null}
             <Button
@@ -71,7 +73,7 @@ export function RecipeDetailContent({
               render={<Link href={`/dashboard/recipes/${recipe.id}/edit`} />}
             >
               <PencilIcon />
-              Editar receta
+              {t("Editar receta")}
             </Button>
           </>
         }
@@ -81,7 +83,7 @@ export function RecipeDetailContent({
         {facts.map((fact) => (
           <div
             key={fact.label}
-            className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-sm"
+            className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-4"
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <fact.icon className="size-5" />
@@ -100,8 +102,8 @@ export function RecipeDetailContent({
         <div className="xl:col-span-5">
           <DashboardPanel>
             <DashboardPanelHeader
-              title="Preparación"
-              description="Sigue los pasos en orden"
+              title={t("Preparación")}
+              description={t("Sigue los pasos en orden")}
             />
             <DashboardPanelContent>
               <ol className="space-y-4">
@@ -121,8 +123,8 @@ export function RecipeDetailContent({
         <div className="min-w-0 xl:col-span-7">
           <DashboardPanel className="h-full">
             <DashboardPanelHeader
-              title="Ingredientes y costo"
-              description={product ? "Por unidad producida" : undefined}
+              title={t("Ingredientes y costo")}
+              description={product ? t("Por unidad producida") : undefined}
             />
             <DashboardPanelContent className="p-0 sm:p-0">
               {product ? (
@@ -132,7 +134,7 @@ export function RecipeDetailContent({
                   <div className="flex flex-col items-center gap-2 rounded-xl bg-muted/40 px-4 py-10 text-center">
                     <UtensilsCrossedIcon className="size-6 text-muted-foreground" />
                     <p className="text-sm font-medium text-muted-foreground">
-                      Esta receta aún no tiene ficha de costos vinculada.
+                      {t("Esta receta aún no tiene ficha de costos vinculada.")}
                     </p>
                   </div>
                 </div>

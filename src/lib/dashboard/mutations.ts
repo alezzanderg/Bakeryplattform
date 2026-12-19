@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { ensureOrganization } from "@/lib/auth/actions";
 import { getActiveOrganizationId } from "@/lib/auth/active-org";
+import { orgHasAccess } from "@/lib/billing/access";
 import { sql } from "@/lib/db";
 
 async function requireOrg(): Promise<string> {
@@ -16,6 +17,7 @@ async function requireOrg(): Promise<string> {
   if (!orgId) {
     throw new Error("No se pudo resolver la pastelería del usuario.");
   }
+  if (!(await orgHasAccess(orgId))) redirect("/dashboard/billing");
   return orgId;
 }
 

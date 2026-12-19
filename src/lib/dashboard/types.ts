@@ -1,5 +1,7 @@
 // Tipos de dominio de la app. Los datos provienen de Neon (ver queries.ts).
 
+import type { MessageKey } from "@/lib/i18n/core";
+
 export type OrderStatus =
   | "Nuevo"
   | "En preparación"
@@ -18,7 +20,7 @@ export type Order = {
   items: string;
   total: number;
   status: OrderStatus;
-  date: string; // etiqueta de creación
+  date: string; // fecha de creación (ISO)
   deliveryDate: string; // YYYY-MM-DD
   deliveryTime: string;
   fulfillment: Fulfillment;
@@ -79,7 +81,7 @@ export type Customer = {
 export type StatFormat = "currency" | "number" | "percent";
 
 export type AnalyticsStat = {
-  label: string;
+  label: MessageKey;
   value: number;
   format: StatFormat;
   change: string;
@@ -92,10 +94,11 @@ export type TopProductAnalytics = {
 };
 
 export type HomeStat = {
-  title: string;
+  title: MessageKey;
   value: number;
   format: StatFormat;
-  change: string;
+  change: MessageKey;
+  count: number; // reemplaza {n} en `change`
 };
 
 export type HomeTopProduct = {

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { DashboardHeader } from "./dashboard-header";
 import { DashboardSidebar } from "./dashboard-sidebar";
 import { PendingInvitationsBanner } from "./pending-invitations-banner";
+import { TrialBanner } from "./trial-banner";
 
 type DashboardShellProps = {
   children: React.ReactNode;
@@ -14,6 +15,7 @@ type DashboardShellProps = {
   sidebar?: React.ReactNode;
   className?: string;
   navBadges?: Record<string, number>;
+  trialEndsAt?: string;
 };
 
 export function DashboardShell({
@@ -22,11 +24,12 @@ export function DashboardShell({
   sidebar,
   className,
   navBadges,
+  trialEndsAt,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className={cn("dashboard-gradient flex h-dvh overflow-hidden", className)}>
+    <div className={cn("flex bg-background h-dvh overflow-hidden", className)}>
       {sidebar ?? (
         <DashboardSidebar
           open={sidebarOpen}
@@ -42,6 +45,7 @@ export function DashboardShell({
 
         <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 lg:px-6 lg:pb-10">
           <PendingInvitationsBanner />
+          {trialEndsAt ? <TrialBanner endsAt={trialEndsAt} /> : null}
           {children}
         </main>
       </div>

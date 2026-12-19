@@ -10,8 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { calculateLaborCost } from "@/lib/dashboard/product-cost";
+import { useT } from "@/lib/i18n/client";
 
 export function UnitsCurrencySettings() {
+  const t = useT();
   const {
     settings,
     updateSettings,
@@ -27,7 +29,7 @@ export function UnitsCurrencySettings() {
     <div className="space-y-6">
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-2">
-          <Label htmlFor="currency">Moneda</Label>
+          <Label htmlFor="currency">{t("Moneda")}</Label>
           <select
             id="currency"
             value={settings.currency}
@@ -38,17 +40,17 @@ export function UnitsCurrencySettings() {
           >
             {CURRENCY_OPTIONS.map((option) => (
               <option key={option.code} value={option.code}>
-                {option.label} ({option.symbol}) — {option.code}
+                {t(option.label)} ({option.symbol}) — {option.code}
               </option>
             ))}
           </select>
           <p className="text-xs text-muted-foreground">
-            Se aplicará en precios, costes y márgenes.
+            {t("Se aplicará en precios, costes y márgenes.")}
           </p>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="weight-unit">Unidad de peso</Label>
+          <Label htmlFor="weight-unit">{t("Unidad de peso")}</Label>
           <select
             id="weight-unit"
             value={settings.weightUnit}
@@ -59,17 +61,17 @@ export function UnitsCurrencySettings() {
           >
             {WEIGHT_UNIT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
           <p className="text-xs text-muted-foreground">
-            Convierte automáticamente g, kg, lb y oz al mostrar cantidades.
+            {t("Convierte automáticamente g, kg, lb y oz al mostrar cantidades.")}
           </p>
         </div>
 
         <div className="space-y-2 sm:col-span-2 lg:col-span-1">
-          <Label htmlFor="hourly-labor-rate">Coste mano de obra (por hora)</Label>
+          <Label htmlFor="hourly-labor-rate">{t("Coste mano de obra (por hora)")}</Label>
           <Input
             id="hourly-labor-rate"
             type="number"
@@ -84,32 +86,32 @@ export function UnitsCurrencySettings() {
             }}
           />
           <p className="text-xs text-muted-foreground">
-            Se multiplica por el tiempo de producción de cada producto.
+            {t("Se multiplica por el tiempo de producción de cada producto.")}
           </p>
         </div>
       </div>
 
       <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
-        <p className="text-sm font-medium">Vista previa</p>
+        <p className="text-sm font-medium">{t("Vista previa")}</p>
         <div className="mt-3 flex flex-wrap gap-6 text-sm">
           <div>
-            <p className="text-muted-foreground">Precio ejemplo</p>
+            <p className="text-muted-foreground">{t("Precio ejemplo")}</p>
             <p className="font-semibold">{formatCurrency(2.5)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground">Materiales ejemplo</p>
+            <p className="text-muted-foreground">{t("Materiales ejemplo")}</p>
             <p className="font-semibold">{formatCurrency(0.387)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground">Mano de obra (18 min)</p>
+            <p className="text-muted-foreground">{t("Mano de obra (18 min)")}</p>
             <p className="font-semibold">{formatCurrency(exampleLaborCost)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground">Tiempo ejemplo</p>
+            <p className="text-muted-foreground">{t("Tiempo ejemplo")}</p>
             <p className="font-semibold">{formatDuration(18)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground">Peso (desde 0,05 kg)</p>
+            <p className="text-muted-foreground">{t("Peso (desde 0,05 kg)")}</p>
             <p className="font-semibold">{formatQuantity(0.05, "kg")}</p>
           </div>
         </div>
@@ -123,7 +125,7 @@ export function UnitsCurrencySettings() {
           className="rounded-lg"
           onClick={resetSettings}
         >
-          Restaurar valores predeterminados
+          {t("Restaurar valores predeterminados")}
         </Button>
       </div>
     </div>

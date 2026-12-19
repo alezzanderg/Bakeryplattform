@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { formatUsPhone } from "@/lib/format";
 import type { Customer, Order } from "@/lib/dashboard/types";
 import { whatsappLink } from "@/lib/dashboard/whatsapp";
+import { authClient } from "@/lib/auth/client";
+import { useT } from "@/lib/i18n/client";
 
 type CustomerDetailContentProps = {
   customer: Customer;
@@ -31,19 +33,25 @@ export function CustomerDetailContent({
   customer,
   orders: customerOrders,
 }: CustomerDetailContentProps) {
+  const t = useT();
   const { formatCurrency } = useAppSettings();
 
   const recentSpend = customerOrders.reduce(
     (sum, order) => sum + order.total,
     0,
   );
+  const bakeryName =
+    authClient.useActiveOrganization().data?.name ?? t("nuestra pastelería");
   const firstName = customer.name.split(" ")[0];
-  const message = `¡Hola ${firstName}! Te saludamos desde Dolce Oliv 🍰 ¿En qué cake podemos ayudarte hoy?`;
+  const message = t(
+    "¡Hola {name}! Te saludamos desde {bakery} 🍰 ¿En qué cake podemos ayudarte hoy?",
+    { name: firstName, bakery: bakeryName },
+  );
 
   const stats = [
-    { label: "Pedidos totales", value: String(customer.orders) },
-    { label: "Último pedido", value: customer.lastOrder },
-    { label: "Compras recientes", value: formatCurrency(recentSpend) },
+    { label: t("Pedidos totales"), value: String(customer.orders) },
+    { label: t("Último pedido"), value: customer.lastOrder },
+    { label: t("Compras recientes"), value: formatCurrency(recentSpend) },
   ];
 
   return (
@@ -53,12 +61,12 @@ export function CustomerDetailContent({
         className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeftIcon className="size-4" />
-        Volver a Clientes
+        {t("Volver a Clientes")}
       </Link>
 
       <DashboardPageHeader
         title={customer.name}
-        description="Ficha de cliente e historial de compras."
+        description={t("Ficha de cliente e historial de compras.")}
         actions={
           <Button
             className="rounded-xl bg-chart-2 text-white hover:bg-chart-2/90"
@@ -88,11 +96,8 @@ export function CustomerDetailContent({
                   .slice(0, 2)}
               </span>
               <div className="min-w-0">
-                <p className="truncate font-heading text-lg font-semibold">
+                <p className="truncate text-lg font-semibold">
                   {customer.name}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Cliente desde 2025
                 </p>
               </div>
             </div>
@@ -113,7 +118,7 @@ export function CustomerDetailContent({
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm"
+              className="rounded-2xl border border-border/60 bg-card p-4"
             >
               <p className="text-xs font-medium text-muted-foreground">
                 {stat.label}
@@ -128,15 +133,15 @@ export function CustomerDetailContent({
 
       <DashboardPanel>
         <DashboardPanelHeader
-          title="Historial de pedidos"
-          description={`${customerOrders.length} pedidos registrados`}
+          title={t("Historial de pedidos")}
+          description={t("{n} pedidos registrados", { n: customerOrders.length })}
         />
         <DashboardPanelContent className="p-0">
           {customerOrders.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
               <ShoppingBagIcon className="size-6 text-muted-foreground" />
               <p className="text-sm font-medium text-muted-foreground">
-                Sin pedidos recientes
+                {t("Sin pedidos recientes")}
               </p>
             </div>
           ) : (

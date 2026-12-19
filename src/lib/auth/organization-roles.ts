@@ -1,12 +1,14 @@
+import type { MessageKey } from "@/lib/i18n/core";
+
 export type OrganizationRole = "owner" | "admin" | "member";
 
-export const ORGANIZATION_ROLE_LABELS: Record<OrganizationRole, string> = {
+export const ORGANIZATION_ROLE_LABELS: Record<OrganizationRole, MessageKey> = {
   owner: "Propietario",
   admin: "Administrador",
   member: "Miembro",
 };
 
-export const INVITABLE_ROLES: { value: Exclude<OrganizationRole, "owner">; label: string }[] =
+export const INVITABLE_ROLES: { value: Exclude<OrganizationRole, "owner">; label: MessageKey }[] =
   [
     { value: "member", label: "Miembro" },
     { value: "admin", label: "Administrador" },
@@ -49,7 +51,7 @@ export function canInviteToTeam(
   return canManageTeam(role) || Boolean(options?.isSoleMember);
 }
 
-export function formatInvitationStatus(status: string): string {
+export function invitationStatusLabel(status: string): MessageKey {
   switch (status) {
     case "pending":
       return "Pendiente";
@@ -60,6 +62,6 @@ export function formatInvitationStatus(status: string): string {
     case "rejected":
       return "Rechazada";
     default:
-      return status;
+      return "Pendiente";
   }
 }

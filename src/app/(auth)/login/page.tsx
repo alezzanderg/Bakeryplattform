@@ -3,21 +3,24 @@ import Link from "next/link";
 
 import { AuthScreen } from "@/components/auth/auth-screen";
 import { LoginForm } from "@/components/auth/login-form";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Iniciar sesión — Dolce Oliv",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Iniciar sesión") };
+}
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const t = await getT();
   return (
     <AuthScreen
-      title="Bienvenida de nuevo"
-      subtitle="Entra para gestionar tu pastelería"
+      title={t("Bienvenida de nuevo")}
+      subtitle={t("Entra para gestionar tu pastelería")}
       footer={
         <>
-          ¿Aún no tienes cuenta?{" "}
+          {t("¿Aún no tienes cuenta?")}{" "}
           <Link href="/signup" className="font-semibold text-primary hover:underline">
-            Crear una
+            {t("Crear una")}
           </Link>
         </>
       }

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ComponentKind, InventoryItem, ProductComponent } from "@/lib/dashboard/types";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 export type ComponentRow = {
   id: string;
@@ -48,6 +49,7 @@ export function ProductComponentsEditor({
   onChange,
   className,
 }: ProductComponentsEditorProps) {
+  const t = useT();
   const [rows, setRows] = useState<ComponentRow[]>(() => toRows(initialComponents));
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
@@ -114,14 +116,15 @@ export function ProductComponentsEditor({
           onClick={addRow}
         >
           <PlusIcon />
-          Añadir
+          {t("Añadir")}
         </Button>
       </div>
 
       {rows.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border/60 px-4 py-6 text-center text-sm text-muted-foreground">
-          Sin líneas. Pulsa «Añadir» para incluir{" "}
-          {kind === "packaging" ? "empaque" : "ingredientes"}.
+          {kind === "packaging"
+            ? t("Sin líneas. Pulsa «Añadir» para incluir empaque.")
+            : t("Sin líneas. Pulsa «Añadir» para incluir ingredientes.")}
         </p>
       ) : (
         <ul className="space-y-2">
@@ -153,7 +156,7 @@ export function ProductComponentsEditor({
               <button
                 type="button"
                 draggable
-                aria-label={`Reordenar ${title.toLowerCase()} ${index + 1}`}
+                aria-label={t("Reordenar línea {n}", { n: index + 1 })}
                 className="flex size-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
                 onDragStart={(event) => {
                   setDraggedId(row.id);
@@ -179,7 +182,7 @@ export function ProductComponentsEditor({
                 }
                 className={selectClass}
               >
-                <option value="">— Seleccionar —</option>
+                <option value="">{t("— Seleccionar —")}</option>
                 {inventoryItems.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.name} ({item.unit})
@@ -198,7 +201,7 @@ export function ProductComponentsEditor({
                     quantity: numOr(event.target.value),
                   })
                 }
-                placeholder="Cant."
+                placeholder={t("Cant.")}
                 className="h-10 rounded-xl"
               />
 
@@ -207,7 +210,7 @@ export function ProductComponentsEditor({
                 variant="ghost"
                 size="icon-sm"
                 className="shrink-0 rounded-lg text-muted-foreground hover:text-destructive"
-                aria-label={`Eliminar ${title.toLowerCase()} ${index + 1}`}
+                aria-label={t("Eliminar línea {n}", { n: index + 1 })}
                 onClick={() => removeRow(row.id)}
               >
                 <Trash2Icon />

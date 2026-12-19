@@ -8,26 +8,28 @@ import {
   DashboardPanelContent,
 } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
-import { getActiveOrganizationId } from "@/lib/auth/active-org";
+import { requireSubscribedOrg } from "@/lib/billing/access";
 import { getCustomers } from "@/lib/dashboard/queries";
 import { formatUsPhone } from "@/lib/format";
+import { getT } from "@/lib/i18n/server";
 
 export default async function CustomersPage() {
-  const orgId = await getActiveOrganizationId();
+  const t = await getT();
+  const orgId = await requireSubscribedOrg();
   const customers = orgId ? await getCustomers(orgId) : [];
 
   return (
     <DashboardPageContainer>
       <DashboardPageHeader
-        title="Clientes"
-        description="Base de clientes y historial de compras."
+        title={t("Clientes")}
+        description={t("Base de clientes y historial de compras.")}
         actions={
           <Button
             className="rounded-xl"
             render={<Link href="/dashboard/customers/new" />}
           >
             <PlusIcon />
-            Añadir cliente
+            {t("Añadir cliente")}
           </Button>
         }
       />
@@ -48,7 +50,7 @@ export default async function CustomersPage() {
                   <div>
                     <h3 className="font-medium">{customer.name}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {customer.orders} pedidos · Último: {customer.lastOrder}
+                      {customer.orders}{" "}{t("pedidos · Último:")}{" "}{customer.lastOrder}
                     </p>
                   </div>
                 </div>
@@ -69,7 +71,7 @@ export default async function CustomersPage() {
                 className="rounded-lg"
                 render={<Link href={`/dashboard/customers/${customer.id}`} />}
               >
-                Ver historial
+                {t("Ver historial")}
               </Button>
             </DashboardPanelContent>
           </DashboardPanel>

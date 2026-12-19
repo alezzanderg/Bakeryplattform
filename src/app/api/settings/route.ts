@@ -34,7 +34,7 @@ function parseSettingsPatch(body: unknown): Partial<AppSettings> {
 export async function GET() {
   return withApiOrg(async ({ orgId }) => {
     return apiOk(await loadAppSettings(orgId));
-  });
+  }, { allowExpired: true });
 }
 
 export async function PATCH(request: Request) {

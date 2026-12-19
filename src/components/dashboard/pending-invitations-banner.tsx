@@ -15,8 +15,10 @@ import {
   ORGANIZATION_ROLE_LABELS,
   type OrganizationRole,
 } from "@/lib/auth/organization-roles";
+import { useT } from "@/lib/i18n/client";
 
 export function PendingInvitationsBanner() {
+  const t = useT();
   const router = useRouter();
   const [invitations, setInvitations] = useState<PendingOrganizationInvitation[]>(
     [],
@@ -48,20 +50,20 @@ export function PendingInvitationsBanner() {
     setAcceptingId(invitationId);
 
     try {
-      const result = await acceptInvitationFromBrowser(invitationId);
+      const result = await acceptInvitationFromBrowser(invitationId, t);
 
       if (!result.ok) {
         toast.error(result.error);
         return;
       }
 
-      toast.success("Te has unido al equipo.");
+      toast.success(t("Te has unido al equipo."));
       setInvitations((current) =>
         current.filter((invitation) => invitation.id !== invitationId),
       );
       router.refresh();
     } catch {
-      toast.error("No se pudo aceptar la invitación.");
+      toast.error(t("No se pudo aceptar la invitación."));
     } finally {
       setAcceptingId(null);
     }
@@ -71,10 +73,9 @@ export function PendingInvitationsBanner() {
     <div className="mb-5 rounded-2xl border border-primary/30 bg-primary/5 p-4 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold">Invitaciones pendientes</p>
+          <p className="text-sm font-semibold">{t("Invitaciones pendientes")}</p>
           <p className="text-sm text-muted-foreground">
-            Tienes acceso pendiente a una pastelería. Acéptala para colaborar con
-            el equipo.
+            {t("Tienes acceso pendiente a una pastelería. Acéptala para colaborar con el equipo.")}
           </p>
         </div>
       </div>
@@ -86,12 +87,11 @@ export function PendingInvitationsBanner() {
           >
             <div>
               <p className="font-medium">
-                {invitation.organizationName ?? "Pastelería"}
+                {invitation.organizationName ?? t("Pastelería")}
               </p>
               <p className="text-xs text-muted-foreground">
-                Rol:{" "}
-                {ORGANIZATION_ROLE_LABELS[invitation.role as OrganizationRole] ??
-                  invitation.role}
+                {t("Rol:")}{" "}
+                {t(ORGANIZATION_ROLE_LABELS[invitation.role as OrganizationRole] ?? "Miembro")}
               </p>
             </div>
             <Button
@@ -106,7 +106,7 @@ export function PendingInvitationsBanner() {
               ) : (
                 <UserPlusIcon />
               )}
-              Unirme al equipo
+              {t("Unirme al equipo")}
             </Button>
           </li>
         ))}

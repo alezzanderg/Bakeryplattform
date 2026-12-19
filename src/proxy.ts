@@ -12,6 +12,11 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Stripe no tiene sesión: el webhook valida su propia firma.
+  if (pathname === "/api/stripe/webhook") {
+    return NextResponse.next();
+  }
+
   // Server Actions POST to dashboard routes with this header. The auth
   // middleware was redirecting them to /login, breaking form submissions.
   // The header is client-controlled, so never skip auth for /api routes:

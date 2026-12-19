@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { CustomerDetailContent } from "@/components/dashboard/customer-detail-content";
-import { getActiveOrganizationId } from "@/lib/auth/active-org";
+import { requireSubscribedOrg } from "@/lib/billing/access";
 import { getCustomerWithOrders } from "@/lib/dashboard/queries";
 
 export default async function CustomerPage({
@@ -10,7 +10,7 @@ export default async function CustomerPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const orgId = await getActiveOrganizationId();
+  const orgId = await requireSubscribedOrg();
   const result = orgId ? await getCustomerWithOrders(orgId, id) : null;
 
   if (!result) {

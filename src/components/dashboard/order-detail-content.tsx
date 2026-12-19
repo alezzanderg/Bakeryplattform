@@ -41,6 +41,9 @@ import { formatUsPhone } from "@/lib/format";
 import type { Customer, Order } from "@/lib/dashboard/types";
 import { whatsappLink } from "@/lib/dashboard/whatsapp";
 import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth/client";
+import { formatDateTime } from "@/lib/format";
+import { useLocale, useT } from "@/lib/i18n/client";
 
 type OrderDetailContentProps = {
   order: Order;
@@ -49,10 +52,10 @@ type OrderDetailContentProps = {
   deleteAction: (formData: FormData) => Promise<void>;
 };
 
-function formatDeliveryDate(isoDate: string) {
+function formatDeliveryDate(isoDate: string, locale: string) {
   const [year, month, day] = isoDate.split("-").map(Number);
   const date = new Date(year, month - 1, day);
-  const label = new Intl.DateTimeFormat("es", {
+  const label = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -66,16 +69,30 @@ export function OrderDetailContent({
   cancelAction,
   deleteAction,
 }: OrderDetailContentProps) {
+  const t = useT();
+  const locale = useLocale();
+  const bakeryName =
+    authClient.useActiveOrganization().data?.name ?? t("nuestra pastelería");
   const { formatCurrency } = useAppSettings();
 
   const pending = order.total - order.deposit;
   const firstName = order.customer.split(" ")[0];
-  const deliveryLabel = formatDeliveryDate(order.deliveryDate);
+  const deliveryLabel = formatDeliveryDate(order.deliveryDate, locale);
 
   const FulfillmentIcon =
     order.fulfillment === "Entrega" ? MapPinIcon : ShoppingBagIcon;
 
-  const message = `¡Hola ${firstName}! Tu pedido ${order.code} (${order.items}) está confirmado para el ${deliveryLabel.toLowerCase()} a las ${order.deliveryTime}. ¡Gracias por tu compra en Dolce Oliv! 🍰`;
+  const message = t(
+    "¡Hola {name}! Tu pedido {code} ({items}) está confirmado para el {date} a las {time}. ¡Gracias por tu compra en {bakery}! 🍰",
+    {
+      name: firstName,
+      code: order.code,
+      items: order.items,
+      date: deliveryLabel,
+      time: order.deliveryTime,
+      bakery: bakeryName,
+    },
+  );
 
   return (
     <DashboardPageContainer>
@@ -84,12 +101,12 @@ export function OrderDetailContent({
         className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeftIcon className="size-4" />
-        Volver a Pedidos
+        {t("Volver a Pedidos")}
       </Link>
 
       <DashboardPageHeader
-        title={`Pedido ${order.code}`}
-        description={`Creado ${order.date}`}
+        title={t("Pedido {code}", { code: order.code })}
+        description={t("Creado {date}", { date: formatDateTime(order.date, locale) })}
         actions={
           <>
             <DashboardStatusBadge status={order.status} className="self-center" />
@@ -105,7 +122,7 @@ export function OrderDetailContent({
                 }
               >
                 <PhoneIcon />
-                Confirmar por WhatsApp
+                {t("Confirmar por WhatsApp")}
               </Button>
             ) : null}
             {order.status !== "Cancelado" && order.status !== "Entregado" ? (
@@ -119,29 +136,28 @@ export function OrderDetailContent({
                   }
                 >
                   <BanIcon />
-                  Cancelar pedido
+                  {t("Cancelar pedido")}
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
-                      ¿Cancelar el pedido {order.code}?
+                      {t("¿Cancelar el pedido")}{" "}{order.code}?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      El pedido quedará marcado como cancelado y dejará de
-                      contar como activo. Después podrás eliminarlo.
+                      {t("El pedido quedará marcado como cancelado y dejará de contar como activo. Después podrás eliminarlo.")}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogClose
                       render={<Button variant="outline" className="rounded-xl" />}
                     >
-                      Volver
+                      {t("Volver")}
                     </AlertDialogClose>
                     <form action={cancelAction}>
                       <input type="hidden" name="id" value={order.id} />
                       <ConfirmSubmitButton>
                         <BanIcon />
-                        Sí, cancelar pedido
+                        {t("Sí, cancelar pedido")}
                       </ConfirmSubmitButton>
                     </form>
                   </AlertDialogFooter>
@@ -154,29 +170,28 @@ export function OrderDetailContent({
                   render={<Button variant="destructive" className="rounded-xl" />}
                 >
                   <Trash2Icon />
-                  Eliminar pedido
+                  {t("Eliminar pedido")}
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
-                      ¿Eliminar el pedido {order.code}?
+                      {t("¿Eliminar el pedido")}{" "}{order.code}?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      Esta acción no se puede deshacer. El pedido desaparecerá
-                      de la lista, el calendario y las estadísticas.
+                      {t("Esta acción no se puede deshacer. El pedido desaparecerá de la lista, el calendario y las estadísticas.")}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogClose
                       render={<Button variant="outline" className="rounded-xl" />}
                     >
-                      Volver
+                      {t("Volver")}
                     </AlertDialogClose>
                     <form action={deleteAction}>
                       <input type="hidden" name="id" value={order.id} />
                       <ConfirmSubmitButton>
                         <Trash2Icon />
-                        Sí, eliminar pedido
+                        {t("Sí, eliminar pedido")}
                       </ConfirmSubmitButton>
                     </form>
                   </AlertDialogFooter>
@@ -190,7 +205,7 @@ export function OrderDetailContent({
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <DashboardPanel>
-            <DashboardPanelHeader title="Detalle del pedido" />
+            <DashboardPanelHeader title={t("Detalle del pedido")} />
             <DashboardPanelContent>
               <div className="flex items-start gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -199,7 +214,7 @@ export function OrderDetailContent({
                 <div className="flex-1">
                   <p className="font-medium">{order.items}</p>
                   <p className="text-sm text-muted-foreground">
-                    Total del pedido
+                    {t("Total del pedido")}
                   </p>
                 </div>
                 <p className="text-lg font-semibold tabular-nums">
@@ -210,21 +225,21 @@ export function OrderDetailContent({
           </DashboardPanel>
 
           <DashboardPanel>
-            <DashboardPanelHeader title="Entrega" />
+            <DashboardPanelHeader title={t("Entrega")} />
             <DashboardPanelContent className="grid gap-4 sm:grid-cols-3">
               <InfoRow
                 icon={FulfillmentIcon}
-                label="Modalidad"
+                label={t("Modalidad")}
                 value={order.fulfillment}
               />
               <InfoRow
                 icon={CalendarDaysIcon}
-                label="Fecha"
+                label={t("Fecha")}
                 value={deliveryLabel}
               />
               <InfoRow
                 icon={ClockIcon}
-                label="Hora"
+                label={t("Hora")}
                 value={order.deliveryTime}
               />
             </DashboardPanelContent>
@@ -233,26 +248,26 @@ export function OrderDetailContent({
 
         <div className="space-y-5">
           <DashboardPanel>
-            <DashboardPanelHeader title="Pago" />
+            <DashboardPanelHeader title={t("Pago")} />
             <DashboardPanelContent className="space-y-3">
-              <Row label="Total" value={formatCurrency(order.total)} />
-              <Row label="Anticipo" value={formatCurrency(order.deposit)} />
+              <Row label={t("Total")} value={formatCurrency(order.total)} />
+              <Row label={t("Anticipo")} value={formatCurrency(order.deposit)} />
               <div className="flex items-center justify-between border-t border-border/60 pt-3">
-                <span className="text-sm font-semibold">Saldo pendiente</span>
+                <span className="text-sm font-semibold">{t("Saldo pendiente")}</span>
                 <span
                   className={cn(
                     "text-base font-semibold tabular-nums",
                     pending > 0 ? "text-destructive" : "text-chart-2",
                   )}
                 >
-                  {pending > 0 ? formatCurrency(pending) : "Pagado ✓"}
+                  {pending > 0 ? formatCurrency(pending) : t("Pagado ✓")}
                 </span>
               </div>
             </DashboardPanelContent>
           </DashboardPanel>
 
           <DashboardPanel>
-            <DashboardPanelHeader title="Cliente" />
+            <DashboardPanelHeader title={t("Cliente")} />
             <DashboardPanelContent className="space-y-3">
               <div className="flex items-center gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
@@ -266,7 +281,7 @@ export function OrderDetailContent({
                   <p className="truncate font-medium">{order.customer}</p>
                   {customer ? (
                     <p className="text-xs text-muted-foreground">
-                      {customer.orders} pedidos
+                      {customer.orders}{" "}{t("pedidos")}
                     </p>
                   ) : null}
                 </div>
@@ -291,7 +306,7 @@ export function OrderDetailContent({
                     render={<Link href={`/dashboard/customers/${customer.id}`} />}
                   >
                     <UserIcon />
-                    Ver ficha del cliente
+                    {t("Ver ficha del cliente")}
                   </Button>
                 </>
               ) : null}

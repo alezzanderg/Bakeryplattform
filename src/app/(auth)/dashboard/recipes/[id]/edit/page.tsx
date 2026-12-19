@@ -12,9 +12,10 @@ import { RecipeStepsEditor } from "@/components/dashboard/recipe-steps-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getActiveOrganizationId } from "@/lib/auth/active-org";
+import { requireSubscribedOrg } from "@/lib/billing/access";
 import { updateRecipe } from "@/lib/dashboard/mutations";
 import { getProducts, getRecipeWithProduct } from "@/lib/dashboard/queries";
+import { getT } from "@/lib/i18n/server";
 
 const selectClass =
   "h-10 w-full rounded-xl border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -24,8 +25,9 @@ export default async function EditRecipePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getT();
   const { id } = await params;
-  const orgId = await getActiveOrganizationId();
+  const orgId = await requireSubscribedOrg();
   const [result, products] = await Promise.all([
     orgId ? getRecipeWithProduct(orgId, id) : null,
     orgId ? getProducts(orgId) : [],
@@ -44,12 +46,12 @@ export default async function EditRecipePage({
         className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeftIcon className="size-4" />
-        Volver a la receta
+        {t("Volver a la receta")}
       </Link>
 
       <DashboardPageHeader
-        title="Editar receta"
-        description={`Modifica la ficha técnica de ${recipe.name}.`}
+        title={t("Editar receta")}
+        description={t("Modifica la ficha técnica de {name}.", { name: recipe.name })}
       />
 
       <DashboardPanel>
@@ -57,7 +59,7 @@ export default async function EditRecipePage({
           <form action={updateRecipe} className="grid gap-5 sm:grid-cols-2">
             <input type="hidden" name="id" value={recipe.id} />
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="name">Nombre</Label>
+              <Label htmlFor="name">{t("Nombre")}</Label>
               <Input
                 id="name"
                 name="name"
@@ -67,7 +69,7 @@ export default async function EditRecipePage({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="category">Categoría</Label>
+              <Label htmlFor="category">{t("Categoría")}</Label>
               <Input
                 id="category"
                 name="category"
@@ -76,7 +78,7 @@ export default async function EditRecipePage({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="yield">Rinde</Label>
+              <Label htmlFor="yield">{t("Rinde")}</Label>
               <Input
                 id="yield"
                 name="yield"
@@ -85,7 +87,7 @@ export default async function EditRecipePage({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="prepTime">Tiempo de preparación</Label>
+              <Label htmlFor="prepTime">{t("Tiempo de preparación")}</Label>
               <Input
                 id="prepTime"
                 name="prepTime"
@@ -94,14 +96,14 @@ export default async function EditRecipePage({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="productId">Cake vinculado (opcional)</Label>
+              <Label htmlFor="productId">{t("Cake vinculado (opcional)")}</Label>
               <select
                 id="productId"
                 name="productId"
                 className={selectClass}
                 defaultValue={product?.id ?? ""}
               >
-                <option value="">— Ninguno —</option>
+                <option value="">{t("— Ninguno —")}</option>
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -114,7 +116,7 @@ export default async function EditRecipePage({
             </div>
             <div className="flex items-center gap-2 sm:col-span-2">
               <Button type="submit" className="rounded-xl">
-                Guardar cambios
+                {t("Guardar cambios")}
               </Button>
               <Button
                 type="button"
@@ -122,7 +124,7 @@ export default async function EditRecipePage({
                 className="rounded-xl"
                 render={<Link href={`/dashboard/recipes/${id}`} />}
               >
-                Cancelar
+                {t("Cancelar")}
               </Button>
             </div>
           </form>

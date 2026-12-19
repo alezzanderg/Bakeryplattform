@@ -9,6 +9,8 @@ import {
   needsOrganizationSessionSync,
 } from "@/lib/auth/active-org";
 import { userHasPendingInvitations } from "@/lib/auth/actions";
+import { isChef } from "@/lib/auth/chef";
+import { accessState, getSubscription } from "@/lib/billing/access";
 import { getCurrentUser } from "@/lib/auth/server";
 import { getPendingOrdersCount } from "@/lib/dashboard/queries";
 
@@ -31,6 +33,11 @@ export default async function DashboardLayout({
     needsOrganizationSessionSync(),
     userHasPendingInvitations(),
   ]);
+  const subscription = orgId ? await getSubscription(orgId) : null;
+  const trialEndsAt =
+    subscription && !(await isChef()) && accessState(subscription) === "trial"
+      ? subscription.trialEndsAt?.toISOString()
+      : undefined;
   const pendingOrders = orgId ? await getPendingOrdersCount(orgId) : 0;
   const navBadges = pendingOrders
     ? { "/dashboard/orders": pendingOrders }
@@ -44,7 +51,9 @@ export default async function DashboardLayout({
         hasPendingInvitations={hasPendingInvitations}
       />
       <SettingsProvider>
-        <DashboardShell navBadges={navBadges}>{children}</DashboardShell>
+        <DashboardShell navBadges={navBadges} trialEndsAt={trialEndsAt}>
+          {children}
+        </DashboardShell>
       </SettingsProvider>
     </CurrentUserProvider>
   );

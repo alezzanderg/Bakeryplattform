@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createOrder } from "@/lib/dashboard/mutations";
+import { getT } from "@/lib/i18n/server";
 
 const selectClass =
   "h-10 w-full rounded-xl border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -20,6 +21,7 @@ export default async function NewOrderPage({
 }: {
   searchParams: Promise<{ deliveryDate?: string }>;
 }) {
+  const t = await getT();
   const { deliveryDate } = await searchParams;
   const defaultDeliveryDate =
     deliveryDate && /^\d{4}-\d{2}-\d{2}$/.test(deliveryDate)
@@ -33,52 +35,52 @@ export default async function NewOrderPage({
         className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeftIcon className="size-4" />
-        Volver a Pedidos
+        {t("Volver a Pedidos")}
       </Link>
 
       <DashboardPageHeader
-        title="Nuevo pedido"
-        description="Registra un pedido de cake con su fecha de entrega."
+        title={t("Nuevo pedido")}
+        description={t("Registra un pedido de cake con su fecha de entrega.")}
       />
 
       <DashboardPanel>
         <DashboardPanelContent>
           <form action={createOrder} className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="customerName">Cliente</Label>
-              <Input id="customerName" name="customerName" required placeholder="Nombre del cliente" className="h-10 rounded-xl" />
+              <Label htmlFor="customerName">{t("Cliente")}</Label>
+              <Input id="customerName" name="customerName" required placeholder={t("Nombre del cliente")} className="h-10 rounded-xl" />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="items">Detalle del pedido</Label>
+              <Label htmlFor="items">{t("Detalle del pedido")}</Label>
               <Input id="items" name="items" required placeholder="1 Red Velvet Cake, 1 Lemon Cake" className="h-10 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="total">Total</Label>
+              <Label htmlFor="total">{t("Total")}</Label>
               <Input id="total" name="total" type="number" step="0.01" min="0" required placeholder="97" className="h-10 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="deposit">Anticipo</Label>
+              <Label htmlFor="deposit">{t("Anticipo")}</Label>
               <Input id="deposit" name="deposit" type="number" step="0.01" min="0" placeholder="40" className="h-10 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="status">Estado</Label>
+              <Label htmlFor="status">{t("Estado")}</Label>
               <select id="status" name="status" className={selectClass} defaultValue="Nuevo">
-                <option>Nuevo</option>
-                <option>En preparación</option>
-                <option>Listo</option>
-                <option>Entregado</option>
-                <option>Cancelado</option>
+                <option value="Nuevo">{t("Nuevo")}</option>
+                <option value="En preparación">{t("En preparación")}</option>
+                <option value="Listo">{t("Listo")}</option>
+                <option value="Entregado">{t("Entregado")}</option>
+                <option value="Cancelado">{t("Cancelado")}</option>
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="fulfillment">Modalidad</Label>
+              <Label htmlFor="fulfillment">{t("Modalidad")}</Label>
               <select id="fulfillment" name="fulfillment" className={selectClass} defaultValue="Recogida">
-                <option>Recogida</option>
-                <option>Entrega</option>
+                <option value="Recogida">{t("Recogida")}</option>
+                <option value="Entrega">{t("Entrega")}</option>
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="deliveryDate">Fecha de entrega</Label>
+              <Label htmlFor="deliveryDate">{t("Fecha de entrega")}</Label>
               <Input
                 id="deliveryDate"
                 name="deliveryDate"
@@ -89,12 +91,12 @@ export default async function NewOrderPage({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="deliveryTime">Hora</Label>
+              <Label htmlFor="deliveryTime">{t("Hora")}</Label>
               <Input id="deliveryTime" name="deliveryTime" type="time" className="h-10 rounded-xl" />
             </div>
             <div className="flex items-center gap-2 sm:col-span-2">
               <Button type="submit" className="rounded-xl">
-                Crear pedido
+                {t("Crear pedido")}
               </Button>
               <Button
                 type="button"
@@ -102,7 +104,7 @@ export default async function NewOrderPage({
                 className="rounded-xl"
                 render={<Link href="/dashboard/orders" />}
               >
-                Cancelar
+                {t("Cancelar")}
               </Button>
             </div>
           </form>

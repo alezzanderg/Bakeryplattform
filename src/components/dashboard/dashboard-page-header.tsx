@@ -21,7 +21,7 @@ export function DashboardPageHeader({
       )}
     >
       <div className="space-y-1.5">
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground">
+        <h1 className="font-heading text-3xl text-foreground text-balance">
           {title}
         </h1>
         {description ? (

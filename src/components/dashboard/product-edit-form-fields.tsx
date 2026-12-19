@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { InventoryItem, Product } from "@/lib/dashboard/types";
+import { useT } from "@/lib/i18n/client";
 
 type ProductEditFormFieldsProps = {
   product: Product;
@@ -26,6 +27,7 @@ export function ProductEditFormFields({
   inventoryItems,
   cancelHref,
 }: ProductEditFormFieldsProps) {
+  const t = useT();
   const { settings } = useAppSettings();
 
   const ingredientsInventory = useMemo(
@@ -78,7 +80,7 @@ export function ProductEditFormFields({
     <>
       <section className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="name">Nombre</Label>
+          <Label htmlFor="name">{t("Nombre")}</Label>
           <Input
             id="name"
             name="name"
@@ -88,7 +90,7 @@ export function ProductEditFormFields({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="category">Categoría</Label>
+          <Label htmlFor="category">{t("Categoría")}</Label>
           <Input
             id="category"
             name="category"
@@ -97,7 +99,7 @@ export function ProductEditFormFields({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="salePrice">Precio de venta</Label>
+          <Label htmlFor="salePrice">{t("Precio de venta")}</Label>
           <Input
             id="salePrice"
             name="salePrice"
@@ -111,7 +113,7 @@ export function ProductEditFormFields({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="stock">Stock</Label>
+          <Label htmlFor="stock">{t("Stock")}</Label>
           <Input
             id="stock"
             name="stock"
@@ -122,7 +124,7 @@ export function ProductEditFormFields({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="productionTimeMinutes">Tiempo de producción (min)</Label>
+          <Label htmlFor="productionTimeMinutes">{t("Tiempo de producción (min)")}</Label>
           <Input
             id="productionTimeMinutes"
             name="productionTimeMinutes"
@@ -135,7 +137,7 @@ export function ProductEditFormFields({
             className="h-10 rounded-xl"
           />
           <p className="text-xs text-muted-foreground">
-            Afecta al coste de mano de obra ({settings.hourlyLaborRate}{" "}
+            {t("Afecta al coste de mano de obra (")}{settings.hourlyLaborRate}{" "}
             {settings.currency}/h).
           </p>
         </div>
@@ -146,22 +148,22 @@ export function ProductEditFormFields({
             defaultChecked={product.active}
             className="size-4 rounded border-input accent-primary"
           />
-          <span className="text-sm font-medium">Activo (disponible para la venta)</span>
+          <span className="text-sm font-medium">{t("Activo (disponible para la venta)")}</span>
         </label>
       </section>
 
-      <section className="space-y-6 rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
+      <section className="space-y-6 rounded-2xl border border-border/60 bg-card p-5">
         <div>
-          <h3 className="text-base font-semibold">Desglose de costos</h3>
+          <h3 className="text-base font-semibold">{t("Desglose de costos")}</h3>
           <p className="text-sm text-muted-foreground">
-            Ingredientes, empaque y mano de obra. El margen se calcula con el precio de venta.
+            {t("Ingredientes, empaque y mano de obra. El margen se calcula con el precio de venta.")}
           </p>
         </div>
 
         <ProductComponentsEditor
           kind="ingredient"
-          title="Ingredientes"
-          description="Materias primas por unidad producida."
+          title={t("Ingredientes")}
+          description={t("Materias primas por unidad producida.")}
           inventoryItems={ingredientsInventory}
           initialComponents={product.ingredients}
           onChange={setIngredientRows}
@@ -169,22 +171,22 @@ export function ProductEditFormFields({
 
         <ProductComponentsEditor
           kind="packaging"
-          title="Empaquetado"
-          description="Materiales de presentación y entrega."
+          title={t("Empaquetado")}
+          description={t("Materiales de presentación y entrega.")}
           inventoryItems={packagingInventory}
           initialComponents={product.packaging}
           onChange={setPackagingRows}
         />
 
         <div className="border-t border-border/60 pt-5">
-          <p className="mb-3 text-sm font-medium">Vista previa del desglose</p>
+          <p className="mb-3 text-sm font-medium">{t("Vista previa del desglose")}</p>
           <ProductIngredientsTable product={previewProduct} />
         </div>
       </section>
 
       <div className="flex items-center gap-2">
         <Button type="submit" className="rounded-xl">
-          Guardar cambios
+          {t("Guardar cambios")}
         </Button>
         <Button
           type="button"
@@ -192,7 +194,7 @@ export function ProductEditFormFields({
           className="rounded-xl"
           render={<Link href={cancelHref} />}
         >
-          Cancelar
+          {t("Cancelar")}
         </Button>
       </div>
     </>

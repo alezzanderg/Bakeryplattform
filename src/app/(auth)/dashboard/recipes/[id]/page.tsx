@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { RecipeDetailContent } from "@/components/dashboard/recipe-detail-content";
-import { getActiveOrganizationId } from "@/lib/auth/active-org";
+import { requireSubscribedOrg } from "@/lib/billing/access";
 import { getRecipeWithProduct } from "@/lib/dashboard/queries";
 
 export default async function RecipePage({
@@ -10,7 +10,7 @@ export default async function RecipePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const orgId = await getActiveOrganizationId();
+  const orgId = await requireSubscribedOrg();
   const result = orgId ? await getRecipeWithProduct(orgId, id) : null;
 
   if (!result) {

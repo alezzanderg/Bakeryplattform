@@ -6,6 +6,7 @@ import { calculateProductCost } from "@/lib/dashboard/product-cost";
 import type { Product } from "@/lib/dashboard/types";
 import { useAppSettings } from "@/components/dashboard/settings-provider";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 type ProductIngredientsTableProps = {
   product: Product;
@@ -16,6 +17,7 @@ export function ProductIngredientsTable({
   product,
   className,
 }: ProductIngredientsTableProps) {
+  const t = useT();
   const { settings, formatCurrency, formatQuantity, formatDuration } = useAppSettings();
   const cost = calculateProductCost(product, settings.hourlyLaborRate);
 
@@ -31,10 +33,10 @@ export function ProductIngredientsTable({
           </colgroup>
           <thead>
             <tr className="border-b border-border/60 bg-muted/30 text-left text-muted-foreground">
-              <th className="px-5 py-3 font-medium">Concepto</th>
-              <th className="px-5 py-3 font-medium">Cantidad / Tiempo</th>
-              <th className="px-5 py-3 font-medium">Coste unit.</th>
-              <th className="px-5 py-3 text-right font-medium">Subtotal</th>
+              <th className="px-5 py-3 font-medium">{t("Concepto")}</th>
+              <th className="px-5 py-3 font-medium">{t("Cantidad / Tiempo")}</th>
+              <th className="px-5 py-3 font-medium">{t("Coste unit.")}</th>
+              <th className="px-5 py-3 text-right font-medium">{t("Subtotal")}</th>
             </tr>
           </thead>
           <tbody>
@@ -60,11 +62,11 @@ export function ProductIngredientsTable({
                 <tr className="border-b border-border/40 bg-muted/20">
                   <td
                     colSpan={4}
-                    className="px-5 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                    className="px-5 py-2 text-xs font-semibold text-muted-foreground"
                   >
                     <span className="inline-flex items-center gap-1.5">
                       <PackageIcon className="size-3.5" />
-                      Empaquetado
+                      {t("Empaquetado")}
                     </span>
                   </td>
                 </tr>
@@ -91,7 +93,7 @@ export function ProductIngredientsTable({
               <td className="px-5 py-3.5 font-medium">
                 <span className="inline-flex items-center gap-2">
                   <ClockIcon className="size-3.5 text-muted-foreground" />
-                  Mano de obra
+                  {t("Mano de obra")}
                 </span>
               </td>
               <td className="px-5 py-3.5 text-muted-foreground">
@@ -111,7 +113,7 @@ export function ProductIngredientsTable({
                 colSpan={3}
                 className="px-5 py-3 text-right text-sm text-muted-foreground"
               >
-                Materiales
+                {t("Materiales")}
               </td>
               <td className="px-5 py-3 text-right text-sm font-medium">
                 {formatCurrency(cost.ingredientsCost)}
@@ -123,7 +125,7 @@ export function ProductIngredientsTable({
                   colSpan={3}
                   className="px-5 py-3 text-right text-sm text-muted-foreground"
                 >
-                  Empaquetado
+                  {t("Empaquetado")}
                 </td>
                 <td className="px-5 py-3 text-right text-sm font-medium">
                   {formatCurrency(cost.packagingCost)}
@@ -135,7 +137,7 @@ export function ProductIngredientsTable({
                 colSpan={3}
                 className="px-5 py-3 text-right text-sm text-muted-foreground"
               >
-                Mano de obra
+                {t("Mano de obra")}
               </td>
               <td className="px-5 py-3 text-right text-sm font-medium">
                 {formatCurrency(cost.laborCost)}
@@ -146,7 +148,7 @@ export function ProductIngredientsTable({
                 colSpan={3}
                 className="px-5 py-3.5 text-right text-sm font-semibold"
               >
-                Coste total de producción
+                {t("Coste total de producción")}
               </td>
               <td className="px-5 py-3.5 text-right text-base font-semibold text-primary">
                 {formatCurrency(cost.totalCost)}
@@ -158,17 +160,17 @@ export function ProductIngredientsTable({
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
-          <p className="text-xs text-muted-foreground">Tiempo de producción</p>
+          <p className="text-xs text-muted-foreground">{t("Tiempo de producción")}</p>
           <p className="mt-1 text-lg font-semibold">
             {formatDuration(cost.productionTimeMinutes)}
           </p>
         </div>
         <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
-          <p className="text-xs text-muted-foreground">Precio de venta</p>
+          <p className="text-xs text-muted-foreground">{t("Precio de venta")}</p>
           <p className="mt-1 text-lg font-semibold">{formatCurrency(cost.salePrice)}</p>
         </div>
         <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
-          <p className="text-xs text-muted-foreground">Margen bruto</p>
+          <p className="text-xs text-muted-foreground">{t("Margen bruto")}</p>
           <p
             className={cn(
               "mt-1 text-lg font-semibold",
@@ -179,7 +181,7 @@ export function ProductIngredientsTable({
           </p>
         </div>
         <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
-          <p className="text-xs text-muted-foreground">Margen %</p>
+          <p className="text-xs text-muted-foreground">{t("Margen %")}</p>
           <p
             className={cn(
               "mt-1 text-lg font-semibold",

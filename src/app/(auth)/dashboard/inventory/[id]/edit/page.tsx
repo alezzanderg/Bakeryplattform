@@ -12,9 +12,10 @@ import { InventoryUnitSelect } from "@/components/dashboard/inventory-unit-selec
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getActiveOrganizationId } from "@/lib/auth/active-org";
+import { requireSubscribedOrg } from "@/lib/billing/access";
 import { updateInventoryItem } from "@/lib/dashboard/mutations";
 import { getInventoryItemById } from "@/lib/dashboard/queries";
+import { getT } from "@/lib/i18n/server";
 
 const selectClass =
   "h-10 w-full rounded-xl border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -24,8 +25,9 @@ export default async function EditInventoryItemPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getT();
   const { id } = await params;
-  const orgId = await getActiveOrganizationId();
+  const orgId = await requireSubscribedOrg();
   const item = orgId ? await getInventoryItemById(orgId, id) : null;
 
   if (!item) {
@@ -39,12 +41,12 @@ export default async function EditInventoryItemPage({
         className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeftIcon className="size-4" />
-        Volver a Inventario
+        {t("Volver a Inventario")}
       </Link>
 
       <DashboardPageHeader
-        title="Editar artículo"
-        description={`Modifica ${item.name}.`}
+        title={t("Editar artículo")}
+        description={t("Modifica {name}.", { name: item.name })}
       />
 
       <DashboardPanel>
@@ -52,7 +54,7 @@ export default async function EditInventoryItemPage({
           <form action={updateInventoryItem} className="grid gap-5 sm:grid-cols-2">
             <input type="hidden" name="id" value={item.id} />
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="name">Nombre</Label>
+              <Label htmlFor="name">{t("Nombre")}</Label>
               <Input
                 id="name"
                 name="name"
@@ -62,20 +64,20 @@ export default async function EditInventoryItemPage({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="kind">Tipo</Label>
+              <Label htmlFor="kind">{t("Tipo")}</Label>
               <select
                 id="kind"
                 name="kind"
                 className={selectClass}
                 defaultValue={item.kind}
               >
-                <option value="ingredient">Ingrediente</option>
-                <option value="packaging">Empaque</option>
+                <option value="ingredient">{t("Ingrediente")}</option>
+                <option value="packaging">{t("Empaque")}</option>
               </select>
             </div>
             <InventoryUnitSelect defaultValue={item.unit} />
             <div className="space-y-2">
-              <Label htmlFor="quantity">Cantidad en stock</Label>
+              <Label htmlFor="quantity">{t("Cantidad en stock")}</Label>
               <Input
                 id="quantity"
                 name="quantity"
@@ -87,7 +89,7 @@ export default async function EditInventoryItemPage({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="minStock">Stock mínimo</Label>
+              <Label htmlFor="minStock">{t("Stock mínimo")}</Label>
               <Input
                 id="minStock"
                 name="minStock"
@@ -99,7 +101,7 @@ export default async function EditInventoryItemPage({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="unitCost">Coste unitario</Label>
+              <Label htmlFor="unitCost">{t("Coste unitario")}</Label>
               <Input
                 id="unitCost"
                 name="unitCost"
@@ -112,7 +114,7 @@ export default async function EditInventoryItemPage({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="supplier">Proveedor</Label>
+              <Label htmlFor="supplier">{t("Proveedor")}</Label>
               <Input
                 id="supplier"
                 name="supplier"
@@ -122,7 +124,7 @@ export default async function EditInventoryItemPage({
             </div>
             <div className="flex items-center gap-2 sm:col-span-2">
               <Button type="submit" className="rounded-xl">
-                Guardar cambios
+                {t("Guardar cambios")}
               </Button>
               <Button
                 type="button"
@@ -130,7 +132,7 @@ export default async function EditInventoryItemPage({
                 className="rounded-xl"
                 render={<Link href="/dashboard/inventory" />}
               >
-                Cancelar
+                {t("Cancelar")}
               </Button>
             </div>
           </form>

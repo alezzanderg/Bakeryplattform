@@ -5,6 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-brand: #db2777;
+  --color-brand-deep: #5c1238;
+  --color-brand-blush: #fde7f2;
+  --color-brand-ink: #3a0c22;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -49,74 +53,88 @@
 }
 
 :root {
-  /* Pastel candy palette — strawberry pink, mint, peach */
-  --background: oklch(0.945 0.02 350);
-  --foreground: oklch(0.32 0.06 350);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.32 0.06 350);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.32 0.06 350);
-  --primary: oklch(0.64 0.19 357);
-  --primary-foreground: oklch(0.99 0.005 350);
-  --secondary: oklch(0.95 0.025 350);
-  --secondary-foreground: oklch(0.42 0.09 350);
-  --muted: oklch(0.965 0.014 350);
-  --muted-foreground: oklch(0.55 0.045 350);
-  --accent: oklch(0.94 0.035 165);
-  --accent-foreground: oklch(0.42 0.07 165);
-  --destructive: oklch(0.62 0.22 18);
-  --border: oklch(0.93 0.018 350);
-  --input: oklch(0.93 0.018 350);
-  --ring: oklch(0.64 0.19 357);
-  --chart-1: oklch(0.7 0.17 358);
-  --chart-2: oklch(0.78 0.12 165);
-  --chart-3: oklch(0.83 0.11 75);
-  --chart-4: oklch(0.72 0.13 300);
-  --chart-5: oklch(0.75 0.11 232);
-  --radius: 1.25rem;
-  --sidebar: oklch(0.99 0.01 350);
-  --sidebar-foreground: oklch(0.4 0.055 350);
-  --sidebar-primary: oklch(0.64 0.19 357);
-  --sidebar-primary-foreground: oklch(0.99 0.005 350);
-  --sidebar-accent: oklch(0.955 0.028 350);
-  --sidebar-accent-foreground: oklch(0.34 0.07 350);
-  --sidebar-border: oklch(0.93 0.018 350);
-  --sidebar-ring: oklch(0.64 0.19 357);
+  /* Rosa, vino y blanco, en la misma familia que el cereza de la landing */
+  --background: #fdf7fa;
+  --foreground: #3a0c22;
+  --card: #ffffff;
+  --card-foreground: #3a0c22;
+  --popover: #ffffff;
+  --popover-foreground: #3a0c22;
+  --primary: #db2777;
+  --primary-foreground: #ffffff;
+  --secondary: #fceaf3;
+  --secondary-foreground: #7a2452;
+  --muted: #fdf2f7;
+  --muted-foreground: #7c5666;
+  --accent: #fbdfeb;
+  --accent-foreground: #7a2452;
+  --destructive: #be185d;
+  --border: #f3d6e4;
+  --input: #e4b9cd;
+  --ring: #db2777;
+  --chart-1: #db2777;
+  --chart-2: #2f7a4b;
+  --chart-3: #a8660a;
+  --chart-4: #7a4591;
+  --chart-5: #2a6a99;
+  /* ShareChart: rosa, celeste, caramelo, menta, lila (pasteles, probados para daltonismo) */
+  --share-1: #f399ae;
+  --share-2: #55c4fe;
+  --share-3: #e8a95c;
+  --share-4: #3bc59e;
+  --share-5: #ab93ed;
+  --share-rest: #cbbfc5;
+  --radius: 0.5rem;
+  --primary-deep: #9d174d;
+  --sidebar: #4a102c;
+  --sidebar-foreground: #f8dce8;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #db2777;
+  --sidebar-accent: #6e1a42;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #6e1a42;
+  --sidebar-ring: #ffffff;
 }
 
 .dark {
-  /* Deep berry night with bright candy accents */
-  --background: oklch(0.21 0.035 340);
-  --foreground: oklch(0.96 0.013 350);
-  --card: oklch(0.26 0.04 340);
-  --card-foreground: oklch(0.96 0.013 350);
-  --popover: oklch(0.26 0.04 340);
-  --popover-foreground: oklch(0.96 0.013 350);
-  --primary: oklch(0.77 0.15 355);
-  --primary-foreground: oklch(0.22 0.04 350);
-  --secondary: oklch(0.31 0.045 340);
-  --secondary-foreground: oklch(0.96 0.013 350);
-  --muted: oklch(0.31 0.045 340);
-  --muted-foreground: oklch(0.74 0.035 350);
-  --accent: oklch(0.36 0.06 340);
-  --accent-foreground: oklch(0.96 0.013 350);
-  --destructive: oklch(0.7 0.19 18);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.77 0.15 355);
-  --chart-1: oklch(0.77 0.15 355);
-  --chart-2: oklch(0.81 0.12 165);
-  --chart-3: oklch(0.85 0.11 80);
-  --chart-4: oklch(0.77 0.13 300);
-  --chart-5: oklch(0.78 0.11 232);
-  --sidebar: oklch(0.24 0.038 340);
-  --sidebar-foreground: oklch(0.92 0.016 350);
-  --sidebar-primary: oklch(0.77 0.15 355);
-  --sidebar-primary-foreground: oklch(0.22 0.04 350);
-  --sidebar-accent: oklch(0.31 0.048 340);
-  --sidebar-accent-foreground: oklch(0.96 0.013 350);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.77 0.15 355);
+  --background: #1a0612;
+  --foreground: #f6eef2;
+  --card: #280b18;
+  --card-foreground: #f6eef2;
+  --popover: #310e20;
+  --popover-foreground: #f6eef2;
+  --primary: #f472b6;
+  --primary-foreground: #3b0a1e;
+  --secondary: #3d152c;
+  --secondary-foreground: #f6eef2;
+  --muted: #341226;
+  --muted-foreground: #d4a8bc;
+  --accent: #4c1834;
+  --accent-foreground: #ffe0ee;
+  --destructive: #fb6b9d;
+  --border: #4a1832;
+  --input: #642844;
+  --ring: #f472b6;
+  --chart-1: #f472b6;
+  --chart-2: #7cc795;
+  --chart-3: #e5b05c;
+  --chart-4: #c79adb;
+  --chart-5: #83bde6;
+  --share-1: #e57693;
+  --share-2: #58a5e4;
+  --share-3: #bb881a;
+  --share-4: #59b387;
+  --share-5: #a58bec;
+  --share-rest: #5e4652;
+  --sidebar: #12040c;
+  --sidebar-foreground: #eadfec;
+  --sidebar-primary: #db2777;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #341226;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #341226;
+  --sidebar-ring: #f472b6;
+  --primary-deep: #be185d;
 }
 
 @layer base {
@@ -127,24 +145,71 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-sans;
+    @apply scroll-smooth font-sans;
   }
 }
 
 @layer utilities {
-  .dashboard-gradient {
-    background:
-      radial-gradient(ellipse 50% 45% at 12% 0%, oklch(0.85 0.09 350 / 0.4), transparent),
-      radial-gradient(ellipse 45% 45% at 95% 5%, oklch(0.86 0.08 165 / 0.32), transparent),
-      radial-gradient(ellipse 55% 40% at 70% 100%, oklch(0.88 0.08 75 / 0.28), transparent),
-      var(--background);
+  .font-heading {
+    font-weight: 400;
+    text-transform: uppercase;
   }
 
-  .dark .dashboard-gradient {
-    background:
-      radial-gradient(ellipse 50% 45% at 12% 0%, oklch(0.5 0.12 350 / 0.28), transparent),
-      radial-gradient(ellipse 45% 45% at 95% 5%, oklch(0.45 0.1 165 / 0.22), transparent),
-      radial-gradient(ellipse 55% 40% at 70% 100%, oklch(0.5 0.1 300 / 0.2), transparent),
-      var(--background);
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+
+  .tilt-in {
+    rotate: 4deg;
+    animation: tilt-in 900ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  /* Las palabras verticales se cruzan al hacer scroll. */
+  @supports (animation-timeline: view()) {
+    .slide-word {
+      animation: slide linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+/* Las cifras tabulares de Schibsted Grotesk parecen monoespaciadas. */
+.tabular-nums {
+  font-variant-numeric: normal;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes tilt-in {
+  from {
+    rotate: -3deg;
+    scale: 0.94;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateY(14%);
+  }
+  to {
+    transform: translateY(-14%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

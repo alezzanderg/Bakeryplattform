@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 
 type InventoryItemActionsProps = {
   itemId: string;
@@ -16,13 +17,15 @@ export function InventoryItemActions({
   itemName,
   deleteAction,
 }: InventoryItemActionsProps) {
+  const t = useT();
+
   return (
     <div className="flex items-center justify-end gap-1">
       <Button
         variant="ghost"
         size="icon-sm"
         className="rounded-lg text-muted-foreground hover:text-foreground"
-        aria-label={`Editar ${itemName}`}
+        aria-label={t("Editar {name}", { name: itemName })}
         render={<Link href={`/dashboard/inventory/${itemId}/edit`} />}
       >
         <PencilIcon />
@@ -32,7 +35,7 @@ export function InventoryItemActions({
         onSubmit={(event) => {
           if (
             !confirm(
-              `¿Eliminar «${itemName}»? Esta acción no se puede deshacer.`,
+              t("¿Eliminar «{name}»? Esta acción no se puede deshacer.", { name: itemName }),
             )
           ) {
             event.preventDefault();
@@ -45,7 +48,7 @@ export function InventoryItemActions({
           variant="ghost"
           size="icon-sm"
           className="rounded-lg text-muted-foreground hover:text-destructive"
-          aria-label={`Eliminar ${itemName}`}
+          aria-label={t("Eliminar {name}", { name: itemName })}
         >
           <Trash2Icon />
         </Button>

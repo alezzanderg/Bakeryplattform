@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import { Fredoka, Nunito } from "next/font/google";
-import { Geist_Mono } from "next/font/google";
+import { Anton, Geist_Mono, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
 import { ThemeProvider } from "@/components/theme-provider";
+import { siteConfig } from "@/config/site";
+import { LocaleProvider } from "@/lib/i18n/client";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { Toaster } from "@/components/ui/sonner";
 
-const nunito = Nunito({
+const sans = Schibsted_Grotesk({
   variable: "--font-sans",
   subsets: ["latin"],
 });
 
-const fredoka = Fredoka({
+const heading = Anton({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400",
 });
 
 const geistMono = Geist_Mono({
@@ -22,21 +24,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Dolce Oliv — Panel",
-  description: "Gestiona tu pastelería con Dolce Oliv",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
+    description: t("Recetas de la chef {chef} y las herramientas para llevar tu negocio de cakes.", {
+      chef: siteConfig.chef.name,
+    }),
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+
   return (
     <html
-      lang="es"
+      lang={locale}
       suppressHydrationWarning
-      className={`${nunito.variable} ${fredoka.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${sans.variable} ${heading.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
         <ThemeProvider
@@ -45,7 +54,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <LocaleProvider locale={locale}>{children}</LocaleProvider>
           <Toaster />
         </ThemeProvider>
       </body>

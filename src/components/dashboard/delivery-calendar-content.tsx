@@ -19,10 +19,12 @@ import {
 } from "@/components/dashboard";
 import { useAppSettings } from "@/components/dashboard/settings-provider";
 import { Button } from "@/components/ui/button";
+import { CakeSliceIcon } from "@/components/brand-icons";
 import { cn } from "@/lib/utils";
 import type { Fulfillment, Order } from "@/lib/dashboard/types";
+import { useLocale, useT } from "@/lib/i18n/client";
 
-const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
 
 function pad(value: number) {
   return String(value).padStart(2, "0");
@@ -53,6 +55,8 @@ const fulfillmentStyles: Record<
 };
 
 export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
+  const t = useT();
+  const locale = useLocale();
   const { formatCurrency } = useAppSettings();
 
   const today = useMemo(() => new Date(), []);
@@ -75,7 +79,7 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
       list.sort((a, b) => a.deliveryTime.localeCompare(b.deliveryTime));
     }
     return map;
-  }, []);
+  }, [orders]);
 
   const cells = useMemo(() => {
     const firstOfMonth = new Date(view.year, view.month, 1);
@@ -94,7 +98,7 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
   }, [view, ordersByDate]);
 
   const monthLabel = capitalize(
-    new Intl.DateTimeFormat("es", { month: "long", year: "numeric" }).format(
+    new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
       new Date(view.year, view.month, 1),
     ),
   );
@@ -105,7 +109,7 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
     return new Date(year, month - 1, day);
   }, [selectedKey]);
   const selectedLabel = capitalize(
-    new Intl.DateTimeFormat("es", {
+    new Intl.DateTimeFormat(locale, {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -152,20 +156,19 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
   }
 
   const summary = [
-    { label: "Entregas hoy", value: String(todayCount), tone: "bg-primary/10 text-primary" },
-    { label: "Esta semana", value: String(weekCount), tone: "bg-chart-2/15 text-chart-2" },
+    { label: "Entregas hoy", value: String(todayCount) },
+    { label: "Esta semana", value: String(weekCount) },
     {
       label: "Pendiente de cobro",
       value: formatCurrency(pendingTotal),
-      tone: "bg-chart-3/15 text-chart-3",
     },
-  ];
+  ] as const;
 
   return (
     <DashboardPageContainer>
       <DashboardPageHeader
-        title="Calendario de entregas"
-        description="Visualiza qué cakes se entregan o recogen cada día. Nunca cruces un pedido."
+        title={t("Calendario de entregas")}
+        description={t("Visualiza qué cakes se entregan o recogen cada día. Nunca cruces un pedido.")}
         actions={
           <Button
             className="rounded-xl"
@@ -176,42 +179,25 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
             }
           >
             <PlusIcon />
-            Nuevo pedido
+            {t("Nuevo pedido")}
           </Button>
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3">
         {summary.map((item) => (
-          <div
-            key={item.label}
-            className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-sm"
-          >
-            <span
-              className={cn(
-                "flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold",
-                item.tone,
-              )}
-            >
-              {item.label === "Pendiente de cobro" ? "$" : item.value}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-lg font-semibold tabular-nums">
-                {item.value}
-              </p>
-              <p className="truncate text-xs font-medium text-muted-foreground">
-                {item.label}
-              </p>
-            </div>
+          <div key={item.label} className="bg-card p-4">
+            <p className="text-sm text-muted-foreground">{t(item.label)}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{item.value}</p>
           </div>
         ))}
       </section>
 
       <div className="grid gap-5 lg:grid-cols-3">
         {/* Calendario */}
-        <section className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5 lg:col-span-2">
+        <section className="rounded-2xl border border-border/60 bg-card p-4 sm:p-5 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h3 className="font-heading text-lg font-semibold">{monthLabel}</h3>
+            <h3 className="text-lg font-semibold">{monthLabel}</h3>
             <div className="flex items-center gap-1">
               <Button
                 variant="outline"
@@ -219,14 +205,14 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
                 className="rounded-lg"
                 onClick={goToToday}
               >
-                Hoy
+                {t("Hoy")}
               </Button>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 className="rounded-lg"
                 onClick={() => changeMonth(-1)}
-                aria-label="Mes anterior"
+                aria-label={t("Mes anterior")}
               >
                 <ChevronLeftIcon />
               </Button>
@@ -235,7 +221,7 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
                 size="icon-sm"
                 className="rounded-lg"
                 onClick={() => changeMonth(1)}
-                aria-label="Mes siguiente"
+                aria-label={t("Mes siguiente")}
               >
                 <ChevronRightIcon />
               </Button>
@@ -245,8 +231,8 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
           <div className="mb-1 grid grid-cols-7 gap-1">
             {WEEKDAYS.map((weekday) => (
               <div
-                key={weekday}
-                className="py-1 text-center text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+                key={t(weekday)}
+                className="py-1 text-center text-[11px] font-semibold text-muted-foreground"
               >
                 {weekday}
               </div>
@@ -314,7 +300,7 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
                       })}
                       {count > 2 ? (
                         <span className="px-1 text-[10px] font-semibold text-muted-foreground">
-                          +{count - 2} más
+                          +{count - 2}{" "}{t("más")}
                         </span>
                       ) : null}
                     </div>
@@ -326,29 +312,29 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
         </section>
 
         {/* Agenda del día */}
-        <section className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
+        <section className="rounded-2xl border border-border/60 bg-card p-5">
           <div className="mb-4">
-            <p className="text-xs font-semibold tracking-wide text-primary uppercase">
-              Agenda del día
+            <p className="text-xs font-semibold text-primary">
+              {t("Agenda del día")}
             </p>
-            <h3 className="font-heading text-lg font-semibold">{selectedLabel}</h3>
+            <h3 className="text-lg font-semibold">{selectedLabel}</h3>
             <p className="text-sm text-muted-foreground">
               {selectedOrders.length === 0
-                ? "Sin entregas programadas"
-                : `${selectedOrders.length} ${
-                    selectedOrders.length === 1 ? "entrega" : "entregas"
-                  }`}
+                ? t("Sin entregas programadas")
+                : t(selectedOrders.length === 1 ? "{n} entrega" : "{n} entregas", {
+                    n: selectedOrders.length,
+                  })}
             </p>
           </div>
 
           {selectedOrders.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-muted/40 px-4 py-10 text-center">
-              <span className="text-4xl">🎂</span>
+              <CakeSliceIcon className="size-14 text-primary" />
               <p className="text-sm font-medium text-muted-foreground">
-                Día libre de entregas
+                {t("Día libre de entregas")}
               </p>
               <p className="text-xs text-muted-foreground">
-                Un buen momento para preparar masa con anticipación.
+                {t("Un buen momento para preparar masa con anticipación.")}
               </p>
             </div>
           ) : (
@@ -376,7 +362,7 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
                         )}
                       >
                         <FulfillmentIcon className="size-3" />
-                        {order.fulfillment}
+                        {t(order.fulfillment)}
                       </span>
                     </div>
 
@@ -404,8 +390,8 @@ export function DeliveryCalendarContent({ orders }: { orders: Order[] }) {
                           )}
                         >
                           {pending > 0
-                            ? `Saldo ${formatCurrency(pending)}`
-                            : "Pagado ✓"}
+                            ? t("Saldo {amount}", { amount: formatCurrency(pending) })
+                            : t("Pagado ✓")}
                         </p>
                       </div>
                     </div>

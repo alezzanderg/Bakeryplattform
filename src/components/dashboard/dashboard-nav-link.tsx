@@ -33,35 +33,19 @@ export function DashboardNavLink({
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
+        "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         isActive
-          ? "bg-primary text-primary-foreground"
-          : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+          ? "bg-sidebar-primary text-sidebar-primary-foreground"
+          : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
       )}
     >
-      <span
-        className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-          isActive
-            ? "bg-primary-foreground/15"
-            : "bg-muted/80 group-hover:bg-background",
-        )}
-      >
-        <Icon
-          className={cn(
-            "size-4",
-            isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground",
-          )}
-        />
-      </span>
+      <Icon className="size-4.5 shrink-0" />
       <span className="flex-1 truncate">{title}</span>
       {badge ? (
         <span
           className={cn(
-            "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold",
-            isActive
-              ? "bg-primary-foreground/20 text-primary-foreground"
-              : "bg-primary/10 text-primary",
+            "min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums",
+            isActive ? "bg-sidebar/15" : "bg-sidebar-accent text-white",
           )}
         >
           {badge}

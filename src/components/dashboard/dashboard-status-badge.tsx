@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 import type { OrderStatus } from "@/lib/dashboard/types";
 
 const statusStyles: Record<OrderStatus, string> = {
@@ -15,6 +18,8 @@ type DashboardStatusBadgeProps = {
 };
 
 export function DashboardStatusBadge({ status, className }: DashboardStatusBadgeProps) {
+  const t = useT();
+
   return (
     <span
       className={cn(
@@ -23,7 +28,7 @@ export function DashboardStatusBadge({ status, className }: DashboardStatusBadge
         className,
       )}
     >
-      {status}
+      {t(status)}
     </span>
   );
 }

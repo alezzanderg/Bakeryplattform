@@ -1,6 +1,8 @@
+import type { MessageKey } from "@/lib/i18n/core";
+
 export type InventoryUnitOption = {
   value: string;
-  label: string;
+  label: MessageKey;
   abbr: string;
 };
 
@@ -16,10 +18,6 @@ export const INVENTORY_UNIT_OPTIONS: InventoryUnitOption[] = [
   { value: "m", label: "Metros", abbr: "m" },
   { value: "saco", label: "Sacos", abbr: "saco" },
 ];
-
-export function formatInventoryUnitOption(option: InventoryUnitOption): string {
-  return `${option.label} (${option.abbr})`;
-}
 
 export function isKnownInventoryUnit(value: string): boolean {
   return INVENTORY_UNIT_OPTIONS.some((option) => option.value === value);

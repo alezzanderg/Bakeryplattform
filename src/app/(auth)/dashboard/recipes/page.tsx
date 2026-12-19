@@ -8,25 +8,27 @@ import {
   DashboardPanelContent,
 } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
-import { getActiveOrganizationId } from "@/lib/auth/active-org";
+import { requireSubscribedOrg } from "@/lib/billing/access";
 import { getRecipes } from "@/lib/dashboard/queries";
+import { getT } from "@/lib/i18n/server";
 
 export default async function RecipesPage() {
-  const orgId = await getActiveOrganizationId();
+  const t = await getT();
+  const orgId = await requireSubscribedOrg();
   const recipes = orgId ? await getRecipes(orgId) : [];
 
   return (
     <DashboardPageContainer>
       <DashboardPageHeader
-        title="Recetas"
-        description="Fichas técnicas y formulaciones de tus cakes."
+        title={t("Recetas")}
+        description={t("Fichas técnicas y formulaciones de tus cakes.")}
         actions={
           <Button
             className="rounded-xl"
             render={<Link href="/dashboard/recipes/new" />}
           >
             <PlusIcon />
-            Nueva receta de cake
+            {t("Nueva receta de cake")}
           </Button>
         }
       />
@@ -49,9 +51,9 @@ export default async function RecipesPage() {
                   <ClockIcon className="size-3.5" />
                   {recipe.prepTime}
                 </div>
-                <span className="text-muted-foreground">Rinde: {recipe.yield}</span>
+                <span className="text-muted-foreground">{t("Rinde:")}{" "}{recipe.yield}</span>
                 <span className="text-muted-foreground">
-                  {recipe.ingredients} ingredientes
+                  {recipe.ingredients}{" "}{t("ingredientes")}
                 </span>
               </div>
               <Button
@@ -60,7 +62,7 @@ export default async function RecipesPage() {
                 className="rounded-lg"
                 render={<Link href={`/dashboard/recipes/${recipe.id}`} />}
               >
-                Ver receta
+                {t("Ver receta")}
               </Button>
             </DashboardPanelContent>
           </DashboardPanel>

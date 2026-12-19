@@ -17,7 +17,7 @@ import {
   canInviteToTeam,
   canChangeMemberRoles,
   canManageTeam,
-  formatInvitationStatus,
+  invitationStatusLabel,
   INVITABLE_ROLES,
   ORGANIZATION_ROLE_LABELS,
   resolveOrganizationRole,
@@ -26,11 +26,14 @@ import {
 import { authClient } from "@/lib/auth/client";
 import { getInitials } from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
+import { siteConfig } from "@/config/site";
+import { useT } from "@/lib/i18n/client";
 
 const selectClass =
   "h-10 w-full rounded-xl border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function TeamSettings() {
+  const t = useT();
   const user = useCurrentUser();
   const activeOrg = authClient.useActiveOrganization();
   const activeMember = authClient.useActiveMember();
@@ -103,11 +106,11 @@ export function TeamSettings() {
     setInviting(false);
 
     if (result.error) {
-      toast.error(result.error.message ?? "No se pudo enviar la invitación.");
+      toast.error(result.error.message ?? t("No se pudo enviar la invitación."));
       return;
     }
 
-    toast.success("Invitación enviada.");
+    toast.success(t("Invitación enviada."));
     setInviteEmail("");
     await refreshTeam();
   }
@@ -116,7 +119,7 @@ export function TeamSettings() {
     if (!org?.id) return;
     if (
       !confirm(
-        `¿Quitar a ${memberName} del equipo? Perderá el acceso a esta pastelería.`,
+        t("¿Quitar a {name} del equipo? Perderá el acceso a esta pastelería.", { name: memberName }),
       )
     ) {
       return;
@@ -130,15 +133,15 @@ export function TeamSettings() {
       });
 
       if (result.error) {
-        toast.error(result.error.message ?? "No se pudo quitar al miembro.");
+        toast.error(result.error.message ?? t("No se pudo quitar al miembro."));
         return;
       }
 
-      toast.success("Miembro eliminado del equipo.");
+      toast.success(t("Miembro eliminado del equipo."));
       await refreshTeam();
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "No se pudo quitar al miembro.";
+        error instanceof Error ? error.message : t("No se pudo quitar al miembro.");
       toast.error(message);
     } finally {
       setBusyId(null);
@@ -153,11 +156,11 @@ export function TeamSettings() {
     setBusyId(null);
 
     if (result.error) {
-      toast.error(result.error.message ?? "No se pudo cancelar la invitación.");
+      toast.error(result.error.message ?? t("No se pudo cancelar la invitación."));
       return;
     }
 
-    toast.success("Invitación cancelada.");
+    toast.success(t("Invitación cancelada."));
     await refreshTeam();
   }
 
@@ -168,7 +171,7 @@ export function TeamSettings() {
   ) {
     if (!org?.id) return;
     if (!canChangeRoles) {
-      toast.error("Solo el propietario puede cambiar roles.");
+      toast.error(t("Solo el propietario puede cambiar roles."));
       return;
     }
     if (nextRole === currentRole) return;
@@ -182,17 +185,17 @@ export function TeamSettings() {
       });
 
       if (result.error) {
-        toast.error(result.error.message ?? "No se pudo actualizar el rol.");
+        toast.error(result.error.message ?? t("No se pudo actualizar el rol."));
         return;
       }
 
-      toast.success("Rol actualizado.");
+      toast.success(t("Rol actualizado."));
       await refreshTeam();
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message
-          : "No se pudo actualizar el rol.";
+          : t("No se pudo actualizar el rol.");
       toast.error(message);
     } finally {
       setBusyId(null);
@@ -218,7 +221,7 @@ export function TeamSettings() {
     return (
       <DashboardPanel>
         <DashboardPanelContent className="space-y-4 py-8 text-center text-sm text-muted-foreground">
-          <p>No hay una pastelería activa.</p>
+          <p>{t("No hay una pastelería activa.")}</p>
           <Button
             type="button"
             className="rounded-xl"
@@ -237,7 +240,7 @@ export function TeamSettings() {
               })();
             }}
           >
-            Activar mi pastelería
+            {t("Activar mi pastelería")}
           </Button>
         </DashboardPanelContent>
       </DashboardPanel>
@@ -247,8 +250,8 @@ export function TeamSettings() {
   const invitePanel = canInvite ? (
     <DashboardPanel>
       <DashboardPanelHeader
-        title="Invitar al equipo"
-        description="Añade otra persona para que gestione inventario, pedidos y fichas contigo."
+        title={t("Invitar al equipo")}
+        description={t("Añade otra persona para que gestione inventario, pedidos y fichas contigo.")}
         action={
           <Button
             type="button"
@@ -256,7 +259,7 @@ export function TeamSettings() {
             onClick={focusInviteForm}
           >
             <UserPlusIcon />
-            Invitar persona
+            {t("Invitar persona")}
           </Button>
         }
       />
@@ -266,20 +269,20 @@ export function TeamSettings() {
           className="grid gap-4 sm:grid-cols-[1fr_auto_auto]"
         >
           <div className="space-y-2 sm:col-span-1">
-            <Label htmlFor="invite-email">Correo</Label>
+            <Label htmlFor="invite-email">{t("Correo")}</Label>
             <Input
               ref={inviteEmailRef}
               id="invite-email"
               type="email"
               required
-              placeholder="colega@email.com"
+              placeholder={t("colega@email.com")}
               value={inviteEmail}
               onChange={(event) => setInviteEmail(event.target.value)}
               className="h-10 rounded-xl"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="invite-role">Rol</Label>
+            <Label htmlFor="invite-role">{t("Rol")}</Label>
             <select
               id="invite-role"
               value={inviteRole}
@@ -292,7 +295,7 @@ export function TeamSettings() {
             >
               {INVITABLE_ROLES.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.label)}
                 </option>
               ))}
             </select>
@@ -308,22 +311,20 @@ export function TeamSettings() {
               ) : (
                 <UserPlusIcon />
               )}
-              Enviar invitación
+              {t("Enviar invitación")}
             </Button>
           </div>
         </form>
         <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
           <MailIcon className="mt-0.5 size-3.5 shrink-0" />
-          Si ya tiene cuenta en Dolce Oliv, verá la invitación al iniciar sesión.
-          Si no, puede registrarse con ese mismo correo y unirse al equipo.
+          {t("Si ya tiene cuenta en {app}, verá la invitación al iniciar sesión. Si no, puede registrarse con ese mismo correo y unirse al equipo.", { app: siteConfig.name })}
         </p>
       </DashboardPanelContent>
     </DashboardPanel>
   ) : (
     <DashboardPanel>
       <DashboardPanelContent className="py-6 text-sm text-muted-foreground">
-        Solo los propietarios y administradores pueden invitar o quitar miembros
-        del equipo.
+        {t("Solo los propietarios y administradores pueden invitar o quitar miembros del equipo.")}
       </DashboardPanelContent>
     </DashboardPanel>
   );
@@ -334,8 +335,8 @@ export function TeamSettings() {
 
       <DashboardPanel>
         <DashboardPanelHeader
-          title="Equipo"
-          description={`Personas con acceso a ${org.name}. Todos comparten inventario, pedidos y fichas.`}
+          title={t("Equipo")}
+          description={t("Personas con acceso a {name}. Todos comparten inventario, pedidos y fichas.", { name: org.name })}
           action={
             canInvite ? (
               <Button
@@ -345,7 +346,7 @@ export function TeamSettings() {
                 onClick={focusInviteForm}
               >
                 <UserPlusIcon />
-                Invitar
+                {t("Invitar")}
               </Button>
             ) : null
           }
@@ -354,9 +355,9 @@ export function TeamSettings() {
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-border/60 text-left text-muted-foreground">
-                <th className="px-5 py-3 font-medium">Persona</th>
-                <th className="px-5 py-3 font-medium">Rol</th>
-                <th className="px-5 py-3 text-right font-medium">Acciones</th>
+                <th className="px-5 py-3 font-medium">{t("Persona")}</th>
+                <th className="px-5 py-3 font-medium">{t("Rol")}</th>
+                <th className="px-5 py-3 text-right font-medium">{t("Acciones")}</th>
               </tr>
             </thead>
             <tbody>
@@ -377,6 +378,7 @@ export function TeamSettings() {
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={member.user.image}
+                              referrerPolicy="no-referrer"
                               alt={name}
                               className="size-full rounded-full object-cover"
                             />
@@ -389,7 +391,7 @@ export function TeamSettings() {
                             {name}
                             {isSelf ? (
                               <span className="ml-1.5 text-xs font-normal text-muted-foreground">
-                                (tú)
+                                {t("(tú)")}
                               </span>
                             ) : null}
                           </p>
@@ -418,14 +420,13 @@ export function TeamSettings() {
                         >
                           {INVITABLE_ROLES.map((option) => (
                             <option key={option.value} value={option.value}>
-                              {option.label}
+                              {t(option.label)}
                             </option>
                           ))}
                         </select>
                       ) : (
                         <span className="inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
-                          {ORGANIZATION_ROLE_LABELS[member.role as OrganizationRole] ??
-                            member.role}
+                          {t(ORGANIZATION_ROLE_LABELS[member.role as OrganizationRole] ?? "Miembro")}
                         </span>
                       )}
                     </td>
@@ -442,7 +443,7 @@ export function TeamSettings() {
                           {busyId === member.id ? (
                             <Loader2Icon className="animate-spin" />
                           ) : (
-                            "Quitar"
+                            t("Quitar")
                           )}
                         </Button>
                       ) : (
@@ -460,17 +461,17 @@ export function TeamSettings() {
       {invitations.length > 0 ? (
         <DashboardPanel>
           <DashboardPanelHeader
-            title="Invitaciones pendientes"
-            description="Aún no han aceptado el acceso a la pastelería."
+            title={t("Invitaciones pendientes")}
+            description={t("Aún no han aceptado el acceso a la pastelería.")}
           />
           <DashboardPanelContent className="overflow-x-auto p-0">
             <table className="w-full min-w-[480px] text-sm">
               <thead>
                 <tr className="border-b border-border/60 text-left text-muted-foreground">
-                  <th className="px-5 py-3 font-medium">Correo</th>
-                  <th className="px-5 py-3 font-medium">Rol</th>
-                  <th className="px-5 py-3 font-medium">Estado</th>
-                  <th className="px-5 py-3 text-right font-medium">Acciones</th>
+                  <th className="px-5 py-3 font-medium">{t("Correo")}</th>
+                  <th className="px-5 py-3 font-medium">{t("Rol")}</th>
+                  <th className="px-5 py-3 font-medium">{t("Estado")}</th>
+                  <th className="px-5 py-3 text-right font-medium">{t("Acciones")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -481,13 +482,11 @@ export function TeamSettings() {
                   >
                     <td className="px-5 py-4 font-medium">{invitation.email}</td>
                     <td className="px-5 py-4 text-muted-foreground">
-                      {ORGANIZATION_ROLE_LABELS[
-                        invitation.role as OrganizationRole
-                      ] ?? invitation.role}
+                      {t(ORGANIZATION_ROLE_LABELS[invitation.role as OrganizationRole] ?? "Miembro")}
                     </td>
                     <td className="px-5 py-4">
                       <span className="inline-flex rounded-full bg-chart-2/15 px-2.5 py-1 text-xs font-medium text-chart-2">
-                        {formatInvitationStatus(invitation.status)}
+                        {t(invitationStatusLabel(invitation.status))}
                       </span>
                     </td>
                     <td className="px-5 py-4 text-right">
@@ -498,7 +497,7 @@ export function TeamSettings() {
                           size="icon-sm"
                           className="rounded-lg text-muted-foreground hover:text-destructive"
                           disabled={busyId === invitation.id}
-                          aria-label={`Cancelar invitación a ${invitation.email}`}
+                          aria-label={t("Cancelar invitación a {email}", { email: invitation.email })}
                           onClick={() => handleCancelInvitation(invitation.id)}
                         >
                           {busyId === invitation.id ? (

@@ -13,6 +13,7 @@ import type {
   Recipe,
   TopProductAnalytics,
 } from "@/lib/dashboard/types";
+import { weeklyRevenue, type WeeklyRevenue } from "./weekly-revenue";
 
 const num = (value: unknown) => Number(value ?? 0);
 
@@ -22,16 +23,10 @@ function toDateKey(value: unknown): string {
   return String(value).slice(0, 10);
 }
 
-function createdLabel(value: unknown): string {
+function toIso(value: unknown): string {
   if (!value) return "";
   const date = new Date(value as string);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("es", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString();
 }
 
 function todayKey(): string {
@@ -268,7 +263,7 @@ function mapOrder(r: Record<string, unknown>): Order {
     items: r.items as string,
     total: num(r.total),
     status: r.status as OrderStatus,
-    date: createdLabel(r.created_at),
+    date: toIso(r.created_at),
     deliveryDate: toDateKey(r.delivery_date),
     deliveryTime: (r.delivery_time as string) ?? "",
     fulfillment: r.fulfillment as Fulfillment,
@@ -353,10 +348,10 @@ export async function getHomeData(orgId: string): Promise<{
   ).length;
 
   const homeStats: HomeStat[] = [
-    { title: "Ventas de hoy", value: todaySales, format: "currency", change: `${todayOrders.length} entregas hoy` },
-    { title: "Pedidos activos", value: activeOrders, format: "number", change: `${ready} listos para recoger` },
-    { title: "Cakes del día", value: todayOrders.length, format: "number", change: "programados para hoy" },
-    { title: "Clientes recurrentes", value: num(customerCount[0]?.n), format: "number", change: "en tu base de clientes" },
+    { title: "Ventas de hoy", value: todaySales, format: "currency", change: "{n} entregas hoy", count: todayOrders.length },
+    { title: "Pedidos activos", value: activeOrders, format: "number", change: "{n} listos para recoger", count: ready },
+    { title: "Cakes del día", value: todayOrders.length, format: "number", change: "programados para hoy", count: 0 },
+    { title: "Clientes recurrentes", value: num(customerCount[0]?.n), format: "number", change: "en tu base de clientes", count: 0 },
   ];
 
   const topProducts: HomeTopProduct[] = products
@@ -377,6 +372,7 @@ export async function getHomeData(orgId: string): Promise<{
 export async function getAnalytics(orgId: string): Promise<{
   analyticsStats: AnalyticsStat[];
   topProductsAnalytics: TopProductAnalytics[];
+  weeklySales: WeeklyRevenue[];
 }> {
   const [orders, products, customers] = await Promise.all([
     getOrders(orgId),
@@ -412,5 +408,9 @@ export async function getAnalytics(orgId: string): Promise<{
     .sort((a, b) => b.revenue - a.revenue)
     .slice(0, 4);
 
-  return { analyticsStats, topProductsAnalytics };
+  return {
+    analyticsStats,
+    topProductsAnalytics,
+    weeklySales: weeklyRevenue(orders, new Date()),
+  };
 }

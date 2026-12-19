@@ -1,132 +1,140 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRightIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 
 import {
   DashboardPageContainer,
   DashboardPageHeader,
   DashboardPanel,
   DashboardPanelContent,
-  DashboardPanelHeader,
 } from "@/components/dashboard";
-import { ProductIngredientsTable } from "@/components/dashboard/product-ingredients-table";
 import { useAppSettings } from "@/components/dashboard/settings-provider";
 import { Button } from "@/components/ui/button";
 import { calculateProductCost } from "@/lib/dashboard/product-cost";
 import type { Product } from "@/lib/dashboard/types";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 export function ProductsPageContent({ products }: { products: Product[] }) {
-  const { settings, formatCurrency, formatDuration } = useAppSettings();
+  const t = useT();
+  const { settings, formatCurrency } = useAppSettings();
 
   return (
     <DashboardPageContainer>
       <DashboardPageHeader
-        title="Productos"
-        description="Catálogo de cakes con ingredientes, tiempo de producción, mano de obra y coste total."
+        title={t("Productos")}
+        description={t("Precio, coste y ganancia de cada cake. Abre su ficha para ver ingredientes y mano de obra.")}
         actions={
-          <Button
-            className="rounded-xl"
-            render={<Link href="/dashboard/products/new" />}
-          >
+          <Button className="rounded-xl" render={<Link href="/dashboard/products/new" />}>
             <PlusIcon />
-            Añadir cake
+            {t("Añadir cake")}
           </Button>
         }
       />
 
-      <div className="flex flex-col gap-5">
-        {products.map((product) => {
-          const cost = calculateProductCost(product, settings.hourlyLaborRate);
+      <DashboardPanel>
+        <DashboardPanelContent className="overflow-x-auto p-0">
+          {products.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+              <p className="font-medium">{t("Aún no tienes cakes en tu catálogo.")}</p>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                {t("Añade tu primer cake con sus ingredientes para saber cuánto te cuesta y cuánto ganas.")}
+              </p>
+              <Button className="mt-2 rounded-xl" render={<Link href="/dashboard/products/new" />}>
+                <PlusIcon />
+                {t("Añadir cake")}
+              </Button>
+            </div>
+          ) : (
+            <table className="w-full text-sm sm:min-w-[680px]">
+              <thead>
+                <tr className="border-b border-border/60 text-left text-muted-foreground">
+                  <th className="px-3 py-3 sm:px-5 font-medium">{t("Cake")}</th>
+                  <th className="whitespace-nowrap px-3 py-3 sm:px-5 text-right font-medium">{t("Precio venta")}</th>
+                  <th className="hidden px-3 py-3 sm:px-5 text-right font-medium sm:table-cell">{t("Coste total")}</th>
+                  <th className="px-3 py-3 sm:px-5 text-right font-medium">{t("Ganancia")}</th>
+                  <th className="hidden px-3 py-3 sm:px-5 text-right font-medium sm:table-cell">{t("Stock")}</th>
+                  <th className="hidden px-3 py-3 sm:px-5 font-medium sm:table-cell">{t("Estado")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {products.map((product) => {
+                  const cost = calculateProductCost(product, settings.hourlyLaborRate);
+                  const href = `/dashboard/products/${product.id}`;
 
-          return (
-            <DashboardPanel key={product.id}>
-              <DashboardPanelHeader
-                title={product.name}
-                description={product.category}
-                action={
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        "rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide",
-                        product.active
-                          ? "bg-primary/10 text-primary"
-                          : "bg-muted text-muted-foreground",
-                      )}
+                  return (
+                    <tr
+                      key={product.id}
+                      className="relative border-b border-border/40 last:border-0 hover:bg-muted/40"
                     >
-                      {product.active ? "Activo" : "Inactivo"}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="rounded-lg"
-                      render={<Link href={`/dashboard/products/${product.id}`} />}
-                    >
-                      Ver ficha
-                      <ArrowUpRightIcon />
-                    </Button>
-                  </div>
-                }
-              />
-              <DashboardPanelContent className="space-y-5">
-                <div className="flex flex-wrap gap-6 text-sm">
-                  <div>
-                    <p className="text-muted-foreground">Precio venta</p>
-                    <p className="text-lg font-semibold">
-                      {formatCurrency(product.salePrice)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">Coste materiales</p>
-                    <p className="text-lg font-semibold">
-                      {formatCurrency(cost.ingredientsCost)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">Empaquetado</p>
-                    <p className="text-lg font-semibold">
-                      {formatCurrency(cost.packagingCost)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">Mano de obra</p>
-                    <p className="text-lg font-semibold">
-                      {formatCurrency(cost.laborCost)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">Coste total</p>
-                    <p className="text-lg font-semibold text-primary">
-                      {formatCurrency(cost.totalCost)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">Tiempo</p>
-                    <p className="text-lg font-semibold">
-                      {formatDuration(product.productionTimeMinutes)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">Stock</p>
-                    <p
-                      className={cn(
-                        "text-lg font-semibold",
-                        product.stock === 0 && "text-destructive",
-                        product.stock > 0 && product.stock <= 5 && "text-chart-2",
-                      )}
-                    >
-                      {product.stock} uds
-                    </p>
-                  </div>
-                </div>
-
-                <ProductIngredientsTable product={product} />
-              </DashboardPanelContent>
-            </DashboardPanel>
-          );
-        })}
-      </div>
+                      <td className="px-3 py-4 sm:px-5">
+                        {/* El enlace cubre toda la fila: se abre la ficha con un clic en cualquier parte. */}
+                        <Link
+                          href={href}
+                          className="font-semibold text-primary after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                        >
+                          {product.name}
+                        </Link>
+                        <p className="text-xs text-muted-foreground">
+                          {product.category}
+                          {/* En el móvil no hay columna de stock: va aquí. */}
+                          <span
+                            className={cn(
+                              "sm:hidden",
+                              product.stock === 0 && "font-semibold text-destructive",
+                              product.stock > 0 && product.stock <= 5 && "font-semibold text-chart-3",
+                            )}
+                          >
+                            {product.category ? " · " : ""}
+                            {product.stock} {t("uds")}
+                          </span>
+                        </p>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 sm:px-5 text-right font-semibold tabular-nums">
+                        {formatCurrency(product.salePrice)}
+                      </td>
+                      <td className="hidden whitespace-nowrap px-3 py-4 sm:px-5 text-right tabular-nums text-muted-foreground sm:table-cell">
+                        {formatCurrency(cost.totalCost)}
+                      </td>
+                      <td
+                        className={cn(
+                          "whitespace-nowrap px-3 py-4 sm:px-5 text-right font-semibold tabular-nums",
+                          cost.margin >= 0 ? "text-chart-2" : "text-destructive",
+                        )}
+                      >
+                        {formatCurrency(cost.margin)}
+                        <span className="block text-xs font-medium opacity-80 sm:ml-1.5 sm:inline">
+                          {cost.marginPercent.toFixed(0)}%
+                        </span>
+                      </td>
+                      <td
+                        className={cn(
+                          "hidden whitespace-nowrap px-3 py-4 sm:px-5 text-right tabular-nums sm:table-cell",
+                          product.stock === 0 && "font-semibold text-destructive",
+                          product.stock > 0 && product.stock <= 5 && "font-semibold text-chart-3",
+                        )}
+                      >
+                        {product.stock} {t("uds")}
+                      </td>
+                      <td className="hidden px-3 py-4 sm:px-5 sm:table-cell">
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-1 text-[10px] font-semibold",
+                            product.active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                          )}
+                        >
+                          {product.active ? t("Activo") : t("Inactivo")}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </DashboardPanelContent>
+      </DashboardPanel>
     </DashboardPageContainer>
   );
 }

@@ -1,3 +1,5 @@
+import { formatMoney } from "@/lib/format";
+
 export type WeightUnit = "g" | "kg" | "lb" | "oz";
 
 export type AppSettings = {
@@ -28,7 +30,7 @@ export const WEIGHT_UNIT_OPTIONS = [
   { value: "kg" as const, label: "Kilogramos (kg)" },
   { value: "lb" as const, label: "Libras (lb)" },
   { value: "oz" as const, label: "Onzas (oz)" },
-];
+] as const;
 
 const WEIGHT_UNITS: WeightUnit[] = ["g", "kg", "lb", "oz"];
 
@@ -39,7 +41,7 @@ const GRAMS_PER_UNIT: Record<WeightUnit, number> = {
   oz: 28.3495,
 };
 
-export const SETTINGS_STORAGE_KEY = "dolce-oliv-settings-v3";
+export const SETTINGS_STORAGE_KEY = "bakery-settings-v3";
 
 export function isWeightUnit(unit: string): unit is WeightUnit {
   return WEIGHT_UNITS.includes(unit as WeightUnit);
@@ -91,10 +93,7 @@ export function saveSettings(settings: AppSettings): void {
 
 export function createFormatters(settings: AppSettings = DEFAULT_SETTINGS) {
   function formatCurrency(value: number): string {
-    return new Intl.NumberFormat(settings.locale, {
-      style: "currency",
-      currency: settings.currency,
-    }).format(value);
+    return formatMoney(value, settings.currency);
   }
 
   function formatQuantity(quantity: number, unit: string): string {

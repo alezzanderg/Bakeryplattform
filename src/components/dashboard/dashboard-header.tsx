@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import {
-  BellIcon,
   LogOutIcon,
   MenuIcon,
   MoonIcon,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { dashboardNav } from "@/config/dashboard-nav";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -29,6 +29,8 @@ import { useCurrentUser } from "@/components/dashboard/current-user-provider";
 import { signOut } from "@/lib/auth/actions";
 import { getInitials } from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useT } from "@/lib/i18n/client";
 
 type DashboardHeaderProps = {
   onMenuClick?: () => void;
@@ -50,6 +52,7 @@ function getPageTitle(pathname: string) {
 }
 
 function ThemeToggle() {
+  const t = useT();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -65,10 +68,10 @@ function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={
         !mounted
-          ? "Cambiar tema"
+          ? t("Cambiar tema")
           : isDark
-            ? "Activar modo claro"
-            : "Activar modo oscuro"
+            ? t("Activar modo claro")
+            : t("Activar modo oscuro")
       }
     >
       {isDark ? <SunIcon /> : <MoonIcon />}
@@ -80,16 +83,17 @@ export function DashboardHeader({
   onMenuClick,
   className,
 }: DashboardHeaderProps) {
+  const t = useT();
   const pathname = usePathname();
-  const pageTitle = getPageTitle(pathname);
+  const pageTitle = t(getPageTitle(pathname));
   const user = useCurrentUser();
-  const displayName = user?.name ?? "Invitada";
+  const displayName = user?.name ?? t("Invitada");
   const initials = user ? getInitials(user.name) : "·";
 
   return (
     <header
       className={cn(
-        "flex h-16 shrink-0 items-center justify-between gap-6 px-4 lg:px-6",
+        "flex h-14 shrink-0 border-b border-border/70 items-center justify-between gap-6 px-4 lg:px-6",
         className,
       )}
     >
@@ -99,43 +103,35 @@ export function DashboardHeader({
           size="icon-sm"
           className="shrink-0 rounded-full lg:hidden"
           onClick={onMenuClick}
-          aria-label="Abrir menú"
+          aria-label={t("Abrir menú")}
         >
           <MenuIcon />
         </Button>
 
-        <h1 className="truncate font-heading text-xl font-semibold tracking-tight">
-          {pageTitle}
-        </h1>
+        <p className="truncate text-sm font-semibold text-muted-foreground">{pageTitle}</p>
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
+        <LanguageSwitcher />
         <ThemeToggle />
-
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="relative rounded-full text-muted-foreground"
-          aria-label="Notificaciones"
-        >
-          <BellIcon />
-          <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-background" />
-        </Button>
 
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
               <Button
                 variant="ghost"
-                size="icon-sm"
-                className="ml-1 rounded-full"
-                aria-label="Cuenta"
+                size="icon"
+                className="ml-1 shrink-0 overflow-hidden rounded-full border-0 p-0 hover:bg-transparent"
+                aria-label={t("Cuenta")}
               />
             }
           >
-            <span className="flex size-8 items-center justify-center rounded-full bg-linear-to-br from-primary to-chart-4 text-xs font-bold text-primary-foreground">
-              {initials}
-            </span>
+            <Avatar className="size-8 group-hover/button:brightness-110">
+              {user?.image ? <AvatarImage src={user.image} alt={displayName} referrerPolicy="no-referrer" /> : null}
+              <AvatarFallback className="bg-primary text-xs font-bold text-primary-foreground">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuGroup>
@@ -149,18 +145,18 @@ export function DashboardHeader({
               </DropdownMenuLabel>
               <DropdownMenuItem render={<Link href="/dashboard/settings?tab=account" />}>
                 <UserIcon />
-                Perfil
+                {t("Perfil")}
               </DropdownMenuItem>
               <DropdownMenuItem render={<Link href="/dashboard/settings" />}>
                 <SettingsIcon />
-                Configuración
+                {t("Configuración")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem variant="destructive" onClick={() => signOut()}>
                 <LogOutIcon />
-                Cerrar sesión
+                {t("Cerrar sesión")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

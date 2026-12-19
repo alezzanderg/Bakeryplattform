@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { OrderDetailContent } from "@/components/dashboard/order-detail-content";
-import { getActiveOrganizationId } from "@/lib/auth/active-org";
+import { requireSubscribedOrg } from "@/lib/billing/access";
 import { cancelOrder, deleteOrder } from "@/lib/dashboard/mutations";
 import { getCustomers, getOrderById } from "@/lib/dashboard/queries";
 
@@ -11,7 +11,7 @@ export default async function OrderPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const orgId = await getActiveOrganizationId();
+  const orgId = await requireSubscribedOrg();
   const order = orgId ? await getOrderById(orgId, id) : null;
 
   if (!order) {

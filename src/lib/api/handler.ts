@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getActiveOrganizationId } from "@/lib/auth/active-org";
 import { getCurrentUser } from "@/lib/auth/server";
+import { orgHasAccess } from "@/lib/billing/access";
 
 export type ApiOrgContext = {
   orgId: string;
@@ -34,11 +35,15 @@ export async function requireApiOrg(): Promise<
 
 export async function withApiOrg(
   handler: (ctx: ApiOrgContext) => Promise<NextResponse>,
+  { allowExpired = false }: { allowExpired?: boolean } = {},
 ): Promise<NextResponse> {
   const auth = await requireApiOrg();
   if (!auth.ok) return auth.response;
 
   try {
+    if (!allowExpired && !(await orgHasAccess(auth.ctx.orgId))) {
+      return apiError("Suscripción requerida", 402);
+    }
     return await handler(auth.ctx);
   } catch (error) {
     // El detalle (errores de SQL, rutas internas…) solo va al log del servidor.

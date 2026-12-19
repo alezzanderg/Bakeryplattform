@@ -9,7 +9,7 @@ export function DashboardPanel({ children, className }: DashboardPanelProps) {
   return (
     <section
       className={cn(
-        "rounded-2xl border border-border/60 bg-card shadow-sm",
+        "rounded-2xl border border-border/60 bg-card",
         className,
       )}
     >
@@ -32,7 +32,7 @@ export function DashboardPanelHeader({
   return (
     <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
       <div>
-        <h3 className="font-heading text-base font-semibold">{title}</h3>
+        <h3 className="text-base font-semibold">{title}</h3>
         {description ? (
           <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
         ) : null}

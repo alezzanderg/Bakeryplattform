@@ -3,6 +3,7 @@
 import type { DashboardNavGroup } from "@/config/dashboard-nav";
 
 import { DashboardNavLink } from "./dashboard-nav-link";
+import { useT } from "@/lib/i18n/client";
 
 type DashboardNavProps = {
   groups: DashboardNavGroup[];
@@ -15,13 +16,14 @@ export function DashboardNav({
   onNavigate,
   navBadges,
 }: DashboardNavProps) {
+  const t = useT();
   return (
-    <nav className="flex flex-col gap-7" aria-label="Panel de navegación">
+    <nav className="flex flex-col gap-7" aria-label={t("Panel de navegación")}>
       {groups.map((group, index) => (
         <div key={group.label ?? `group-${index}`} className="flex flex-col gap-1.5">
           {group.label ? (
-            <p className="px-3 text-[11px] font-semibold tracking-widest text-muted-foreground/70 uppercase">
-              {group.label}
+            <p className="px-3 pb-1 text-sm text-sidebar-foreground/60">
+              {t(group.label)}
             </p>
           ) : null}
           <ul className="flex flex-col gap-1">
@@ -31,6 +33,7 @@ export function DashboardNav({
                 <li key={item.href}>
                   <DashboardNavLink
                     {...item}
+                    title={t(item.title)}
                     badge={dynamicBadge ? String(dynamicBadge) : item.badge}
                     onNavigate={onNavigate}
                   />
