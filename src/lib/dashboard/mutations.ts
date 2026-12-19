@@ -171,6 +171,37 @@ export async function cancelOrder(formData: FormData) {
   revalidatePath("/dashboard");
 }
 
+const ORDER_PROGRESS = ["Nuevo", "En preparación", "Listo", "Entregado"] as const;
+
+/** Mueve un pedido entre Nuevo, En preparación, Listo y Entregado (también hacia atrás, por si fue un error). */
+export async function updateOrderStatus(formData: FormData) {
+  const orgId = await requireOrg();
+  const id = str(formData.get("id"));
+  const status = str(formData.get("status"));
+  if (!id) throw new Error("Falta el id del pedido.");
+  if (!(ORDER_PROGRESS as readonly string[]).includes(status)) {
+    throw new Error("Estado de pedido no válido.");
+  }
+
+  const [order] = await sql`
+    select status from public.orders
+    where organization_id = ${orgId} and id = ${id} and deleted_at is null`;
+  if (!order) throw new Error("El pedido no existe.");
+  if (order.status === "Cancelado") {
+    throw new Error("No se puede cambiar el estado de un pedido cancelado.");
+  }
+
+  await sql`
+    update public.orders
+    set status = ${status}
+    where organization_id = ${orgId} and id = ${id} and deleted_at is null`;
+
+  revalidatePath("/dashboard/orders");
+  revalidatePath(`/dashboard/orders/${id}`);
+  revalidatePath("/dashboard/calendar");
+  revalidatePath("/dashboard");
+}
+
 export async function deleteOrder(formData: FormData) {
   const orgId = await requireOrg();
   const id = str(formData.get("id"));

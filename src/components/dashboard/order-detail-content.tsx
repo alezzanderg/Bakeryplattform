@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   ArrowLeftIcon,
   BanIcon,
+  CheckIcon,
   CakeIcon,
   CalendarDaysIcon,
   ClockIcon,
@@ -50,6 +51,7 @@ type OrderDetailContentProps = {
   customer: Customer | null;
   cancelAction: (formData: FormData) => Promise<void>;
   deleteAction: (formData: FormData) => Promise<void>;
+  statusAction: (formData: FormData) => Promise<void>;
 };
 
 function formatDeliveryDate(isoDate: string, locale: string) {
@@ -68,6 +70,7 @@ export function OrderDetailContent({
   customer,
   cancelAction,
   deleteAction,
+  statusAction,
 }: OrderDetailContentProps) {
   const t = useT();
   const locale = useLocale();
@@ -204,6 +207,10 @@ export function OrderDetailContent({
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
+          {order.status !== "Cancelado" ? (
+            <OrderStatusStepper order={order} action={statusAction} />
+          ) : null}
+
           <DashboardPanel>
             <DashboardPanelHeader title={t("Detalle del pedido")} />
             <DashboardPanelContent>
@@ -315,6 +322,78 @@ export function OrderDetailContent({
         </div>
       </div>
     </DashboardPageContainer>
+  );
+}
+
+const ORDER_STEPS = ["Nuevo", "En preparación", "Listo", "Entregado"] as const;
+
+/** Los pasos de un pedido; tocar uno lo guarda como estado actual. */
+function OrderStatusStepper({
+  order,
+  action,
+}: {
+  order: Order;
+  action: (formData: FormData) => Promise<void>;
+}) {
+  const t = useT();
+  const current = ORDER_STEPS.indexOf(order.status as (typeof ORDER_STEPS)[number]);
+
+  return (
+    <DashboardPanel>
+      <DashboardPanelHeader
+        title={t("Estado del pedido")}
+        description={t("Toca un paso para cambiar el estado.")}
+      />
+      <DashboardPanelContent>
+        <form action={action}>
+          <input type="hidden" name="id" value={order.id} />
+          <StatusSteps current={current} />
+        </form>
+      </DashboardPanelContent>
+    </DashboardPanel>
+  );
+}
+
+function StatusSteps({ current }: { current: number }) {
+  const t = useT();
+  const { pending } = useFormStatus();
+
+  return (
+    <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {ORDER_STEPS.map((step, index) => {
+        const done = index < current;
+        const active = index === current;
+        return (
+          <li key={step}>
+            <button
+              type="submit"
+              name="status"
+              value={step}
+              disabled={pending || active}
+              aria-current={active ? "step" : undefined}
+              className={cn(
+                "flex w-full items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-colors",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
+                active && "border-primary bg-primary text-primary-foreground",
+                done && "border-primary/30 bg-primary/10 text-primary hover:bg-primary/15",
+                !active && !done && "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
+                pending && !active && "opacity-60",
+              )}
+            >
+              <span
+                className={cn(
+                  "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                  active ? "bg-primary-foreground/20" : done ? "bg-primary/15" : "bg-muted",
+                )}
+              >
+                {done ? <CheckIcon className="size-3.5" /> : index + 1}
+              </span>
+              {t(step)}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 

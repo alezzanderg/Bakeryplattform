@@ -573,6 +573,8 @@ export const en = {
   "Añade tu primer cake con sus ingredientes para saber cuánto te cuesta y cuánto ganas.": "Add your first cake with its ingredients to see what it costs you and what you earn.",
   "Cake": "Cake",
   "Ganancia": "Profit",
+  "Estado del pedido": "Order status",
+  "Toca un paso para cambiar el estado.": "Tap a step to change the status.",
 } as const;
 
 export type MessageKey = keyof typeof en;

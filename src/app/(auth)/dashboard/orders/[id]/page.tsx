@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { OrderDetailContent } from "@/components/dashboard/order-detail-content";
 import { requireSubscribedOrg } from "@/lib/billing/access";
-import { cancelOrder, deleteOrder } from "@/lib/dashboard/mutations";
+import { cancelOrder, deleteOrder, updateOrderStatus } from "@/lib/dashboard/mutations";
 import { getCustomers, getOrderById } from "@/lib/dashboard/queries";
 
 export default async function OrderPage({
@@ -27,6 +27,7 @@ export default async function OrderPage({
       customer={customer}
       cancelAction={cancelOrder}
       deleteAction={deleteOrder}
+      statusAction={updateOrderStatus}
     />
   );
 }
